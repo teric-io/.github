@@ -4,11 +4,13 @@ on:
     paths:
       - '.github/workflows/*service-release*.yml'
       - 'scripts/service-release/**'
+      - '.github/actions/service-release-version/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/*service-release*.yml'
       - 'scripts/service-release/**'
+      - '.github/actions/service-release-version/**'
 
 permissions:
   contents: read
@@ -34,11 +36,27 @@ jobs:
     uses: ./.github/workflows/service-release-package.yml
     with:
       manifest-directory: scripts/service-release/fixture
+  tag-interface:
+    uses: ./.github/workflows/service-release-tag.yml
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      id-token: write  # Only the guarded production job requests OIDC. The interface job is contents: read.
+    with:
+      initial-version: v1.0.0
+      version: v1.0.0
+      check-workflow: ci.yml
+      image-reference: registry.example/service@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+      package-reference: registry.example/manifests@sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+      package-artifact-id: '17'
+      evidence-artifact-id: '29'
   publish-interface:
     uses: ./.github/workflows/service-release-publish.yml
     permissions:
       contents: read
       actions: read
+      pull-requests: read
       id-token: write
     with:
       version: v1.0.0

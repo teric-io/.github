@@ -1,0 +1,62 @@
+name: Tag a verified service release candidate
+
+on:
+  workflow_call:
+    inputs:
+      check-workflow:
+        required: true
+        type: string
+        description: Protected main CI workflow filename.
+      initial-version:
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
+        description: Stable version in vMAJOR.MINOR.PATCH form.
+      image-reference:
+        required: true
+        type: string
+        description: Verified registry image reference pinned by SHA-256.
+      package-reference:
+        required: true
+        type: string
+        description: Verified registry manifest package reference pinned by SHA-256.
+      package-artifact-id:
+        required: true
+        type: string
+        description: ID of the package workflow artifact from this run.
+      evidence-artifact-id:
+        required: true
+        type: string
+        description: Artifact ID from this run containing the service contract, SBOM and registry/provenance evidence.
+    outputs:
+      candidate-tag:
+        value: ${{ jobs.request.outputs.candidate-tag }}
+        description: Immutable annotated candidate tag.
+      tag-object:
+        value: ${{ jobs.request.outputs.tag-object }}
+        description: Verified annotated Git tag object SHA.
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
+jobs:
+  request:
+    uses: ./.github/workflows/service-release-publish.yml
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      id-token: write
+    with:
+      operation: candidate-tag
+      initial-version: ${{ inputs.initial-version }}
+      check-workflow: ${{ inputs.check-workflow }}
+      version: ${{ inputs.version }}
+      package-reference: ${{ inputs.package-reference }}
+      image-reference: ${{ inputs.image-reference }}
+      package-artifact-id: ${{ inputs.package-artifact-id }}
+      evidence-artifact-id: ${{ inputs.evidence-artifact-id }}

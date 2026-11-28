@@ -3,6 +3,16 @@ name: Publish delegated service release
 on:
   workflow_call:
     inputs:
+      operation:
+        type: string
+        default: stable-release
+        description: stable-release or candidate-tag.
+      initial-version:
+        type: string
+        description: Expected first stable version for a candidate request.
+      check-workflow:
+        type: string
+        description: Expected protected CI workflow for a candidate request.
       version:
         required: true
         type: string
@@ -24,6 +34,12 @@ on:
         type: string
         description: Artifact ID from this run containing the service contract, SBOM and registry/provenance evidence.
     outputs:
+      candidate-tag:
+        value: ${{ jobs.cut.outputs.candidate-tag }}
+        description: Verified candidate tag.
+      tag-object:
+        value: ${{ jobs.cut.outputs.tag-object }}
+        description: Verified annotated Git tag object SHA.
       release-id:
         value: ${{ jobs.cut.outputs.release-id }}
         description: Verified immutable release ID.
@@ -31,6 +47,7 @@ on:
 permissions:
   contents: read
   actions: read
+  pull-requests: read
   id-token: write
 
 env:
@@ -52,6 +69,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Verify caller inputs and publisher event guard
+        if: inputs.operation == 'stable-release'
         run: |
           test "$RELEASE_VERSION" = v1.0.0
           test "$IMAGE_REFERENCE" = 'registry.example/fc@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
@@ -62,7 +80,32 @@ jobs:
             exit 1
           fi
           grep -Fx 'ValueError: Cut requires a dispatch on protected main' "$RUNNER_TEMP/publisher-denial"
-      - run: python3 -m unittest discover -s scripts/service-release -v
+      - id: unprotected
+        if: inputs.operation == 'candidate-tag'
+        continue-on-error: true
+        uses: ./.github/actions/service-release-version
+        with:
+          initial-version: ${{ inputs.initial-version }}
+          trusted-workflow: teric-io/.github/.github/workflows/test-service-release.yml@refs/heads/main
+      - name: Verify candidate request and protected caller denial
+        if: inputs.operation == 'candidate-tag'
+        env:
+          OUTCOME: ${{ steps.unprotected.outcome }}
+          TAG_RESULT: ${{ steps.unprotected.outputs.tag }}
+          CHECK_WORKFLOW: ${{ inputs.check-workflow }}
+          INITIAL_VERSION: ${{ inputs.initial-version }}
+        run: |
+          test "$OUTCOME" = failure
+          test -z "$TAG_RESULT"
+          test "$INITIAL_VERSION" = v1.0.0
+          test "$CHECK_WORKFLOW" = ci.yml
+          test "$PACKAGE_ARTIFACT_ID" = 17
+          test "$EVIDENCE_ARTIFACT_ID" = 29
+          test "$RELEASE_VERSION" = v1.0.0
+          test "$IMAGE_REFERENCE" = 'registry.example/service@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+          test "$PACKAGE_REFERENCE" = 'registry.example/manifests@sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd'
+      - if: inputs.operation == 'stable-release'
+        run: python3 -m unittest discover -s scripts/service-release -v
   cut:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.ref_protected
     environment: service-release-cut
@@ -70,14 +113,22 @@ jobs:
       group: service-release-cut-${{ inputs.version }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: ${{ inputs.operation == 'candidate-tag' && 5 || 10 }}
     env:
+      SIGNER_OPERATION: ${{ inputs.operation }}
+      CANDIDATE_ENABLED: ${{ vars.RELEASE_CANDIDATE_TAG_ENABLED }}
+      INITIAL_RELEASE_VERSION: ${{ vars.RELEASE_INITIAL_VERSION }}
+      RELEASE_CHECK_WORKFLOW: ${{ vars.RELEASE_CHECK_WORKFLOW }}
+      EXPECTED_INITIAL_VERSION: ${{ inputs.initial-version }}
+      EXPECTED_CHECK_WORKFLOW: ${{ inputs.check-workflow }}
       TRUSTED_CUT_WORKFLOW: ${{ vars.RELEASE_CUT_WORKFLOW_REF }}
       RELEASE_HANDOFF_ENABLED: ${{ vars.RELEASE_HANDOFF_ENABLED }}
       RELEASE_TRIGGER_ACTOR_ID: ${{ vars.RELEASE_TRIGGER_ACTOR_ID }}
       RELEASE_TRIGGER_LOGIN: ${{ vars.RELEASE_TRIGGER_LOGIN }}
     outputs:
       release-id: ${{ steps.cut.outputs.release-id }}
+      candidate-tag: ${{ steps.issue.outputs.tag }}
+      tag-object: ${{ steps.issue.outputs.tag-object }}
     steps:
       - name: Require the shared workflow revision
         env:
@@ -108,17 +159,23 @@ jobs:
           merge-multiple: true
       - name: Verify artifacts and the delegated release request
         env:
+          GH_TOKEN: ${{ github.token }}
           APPROVED_IMAGE_REPOSITORY: ${{ vars.RELEASE_IMAGE_REPOSITORY }}
           APPROVED_PACKAGE_REPOSITORY: ${{ vars.RELEASE_PACKAGE_REPOSITORY }}
         run: |
           python3 -I tooling/scripts/service-release/release.py prepare
-          python3 -I tooling/scripts/service-release/publisher.py authorize
+          case "$SIGNER_OPERATION" in
+            stable-release) python3 -I tooling/scripts/service-release/publisher.py authorize ;;
+            candidate-tag) python3 -I tooling/scripts/service-release/candidate_signer.py verify ;;
+            *) exit 1 ;;
+          esac
       - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
           role-to-assume: ${{ vars.RELEASE_PUBLISHER_ROLE_ARN }}
           aws-region: ${{ vars.RELEASE_PUBLISHER_REGION }}
           role-duration-seconds: 900
       - id: cut
+        if: inputs.operation == 'stable-release'
         name: Publish and verify the immutable release
         env:
           RELEASE_APP_ID: ${{ vars.RELEASE_APP_ID }}
@@ -126,3 +183,12 @@ jobs:
           RELEASE_APP_BOT_ID: ${{ vars.RELEASE_APP_BOT_ID }}
           PUBLISHER_SECRET_ARN: ${{ vars.RELEASE_PUBLISHER_SECRET_ARN }}
         run: python3 -I tooling/scripts/service-release/publisher.py publish
+      - id: issue
+        if: inputs.operation == 'candidate-tag'
+        name: Issue and read back the derived candidate tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_APP_ID: ${{ vars.RELEASE_APP_ID }}
+          RELEASE_INSTALLATION_ID: ${{ vars.RELEASE_INSTALLATION_ID }}
+          PUBLISHER_SECRET_ARN: ${{ vars.RELEASE_PUBLISHER_SECRET_ARN }}
+        run: python3 -I tooling/scripts/service-release/candidate_signer.py tag

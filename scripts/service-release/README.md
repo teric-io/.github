@@ -68,7 +68,7 @@ The cut creates a draft pinned to the dispatch commit. It attaches the service c
 
 ## Publish a delegated release
 
-Use `service-release-publish.yml` for a service that has admitted an independent release trigger. Call it from the protected package workflow after verification, with the five inputs listed under “Cut a draft”. Grant the job `contents: read`, `actions: read`, and `id-token: write`. Pin the shared workflow to a reviewed commit. Each delegated release adds one Ubuntu job capped at ten minutes.
+Use `service-release-publish.yml` for a service that has admitted an independent release trigger. Call it from the protected package workflow after verification, with the five inputs listed under “Cut a draft”. Grant the job `contents: read`, `actions: read`, `pull-requests: read`, and `id-token: write`. The signer uses PR read access to check candidate classification. Pin the shared workflow to a reviewed commit. Each delegated release adds one Ubuntu job capped at ten minutes.
 
 The original dispatch must set `publish_to_ecr`, `release_version` and a `release_request` JSON string. Its fields are `instruction_ts`, `version`, `source`, `image_source`, `image` and `package`. The trusted trigger independently verifies the human instruction and the reviewed candidate before dispatch. The service verifier includes the same request, its verified `image_source_commit` and the numeric trigger actor ID as a string in `release_trigger_actor_id` in the same-run registry proof. The publisher validates the original event, actor, workflow, version, source and digests before requesting signer access.
 
@@ -90,3 +90,21 @@ The publisher requests a short-lived installation token for the one service, che
 Call `service-release-candidate.yml` from `on: { release: { types: [published] } }`. Set the service repository variable `RELEASE_APP_BOT_ID` to the numeric user ID of the release App's bot account. This differs from the App ID. The workflow reads the event and immutable release from GitHub. It checks the publisher, original stable publication, version tag, ancestry on `main`, and the exact release asset set, and each asset digest against the release checksum inventory.
 
 On success it returns `release-id`, `version`, `source-sha`, `image-reference`, and `package-reference`. A failed check stops the job. The caller can record a held-release reason on failure. Before writing desired state, its authorized promotion operation must still evaluate live dependency compatibility, schema rollback compatibility, the allowed resources, and build and registry provenance; verify the current channel generation; and bind its decision to these exact digests. Only the service's admitted writer can update that record. Verification and packaging run with read-only repository access.
+
+## Assign an immutable build candidate
+
+An adopting service calls the read-only `.github/actions/service-release-version` action before it compiles release evidence. The first line of the PR description, or the PR title, supplies the Angular header. Preserve its change type and breaking status in the protected squash commit. A breaking footer starts on its own line with `BREAKING CHANGE: ` followed by a description. A scope is optional.
+
+| Reviewed PR description | Next stable version after v1.9.10 |
+| --- | --- |
+| `feat(api)!: remove the legacy request` or a breaking footer | v2.0.0 |
+| `feat(api): add batch requests` | v1.10.0 |
+| `fix(api): reject an empty input` | v1.9.11 |
+
+The largest change across all unreleased squash merges determines the version. Maintenance types such as `perf`, `docs`, `ci`, and `test` count as patches. A malformed description or a classification that differs from the protected commit stops the build. Before the first stable tag the service supplies its initial release version. Each new Actions run gets its own `vMAJOR.MINOR.PATCH-rc.PR.RUN_ID` tag.
+
+Call `service-release-tag.yml` with the same initial version, the computed stable version, the protected CI workflow filename and both verified artifact IDs and digest references. Pin both shared entry points to the same reviewed revision. Pass the approved package caller to the version action as `trusted-workflow` and set that same value in `RELEASE_CUT_WORKFLOW_REF` for tagging. The request workflow calls the protected publisher at the same revision with the fixed operation `candidate-tag`. It has no executable signing step. Only the publisher runs in `service-release-cut` and assumes the AWS role. Keep its OIDC trust bound to the publisher workflow SHA, authorized trigger actor and service. The candidate request workflow needs no trust entry.
+
+In the cut environment, set `RELEASE_INITIAL_VERSION` (FC uses `v1.0.0`) and `RELEASE_CHECK_WORKFLOW` (FC uses `ci.yml`). The signer checks both against the request. The credential owner enables the candidate operation with `RELEASE_CANDIDATE_TAG_ENABLED=true` after verifying the workflow pin and immutable tag protections. The trigger must dispatch the protected evidence build with its registered identity. Stable publication retains its separate release request and handoff checks.
+
+The signer derives the tag from the reviewed merge and run. It verifies both artifacts, their digests, and the protected CI result. It writes an annotated Git tag and reads back its commit and exact annotation. The receipt contains two outputs, `candidate-tag` and `tag-object` (the annotated object's Git SHA). An identical retry can recover the receipt after main advances. A conflicting record stops.
