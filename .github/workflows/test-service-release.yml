@@ -56,6 +56,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      pull-requests: read
       id-token: write
     with:
       version: v1.0.0

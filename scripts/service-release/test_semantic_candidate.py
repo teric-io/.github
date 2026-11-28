@@ -6,6 +6,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import patch
 
+import candidate_signer as signer
 import semantic_candidate as candidate
 
 
@@ -85,31 +86,53 @@ class SemanticCandidateTests(unittest.TestCase):
                 return objects[path.split("/")[-1]]
             writes.append((method,path))
             if path.endswith("/tags"):
-                objects["abc"] = dict(body, object={"type":"commit","sha":body["object"]})
-                return {"sha":"abc"}
+                objects["e"*40] = dict(body, sha="e"*40, object={"type":"commit","sha":body["object"]})
+                return {"sha":"e"*40}
             self.assertTrue(path.endswith("/refs"))
             ref.update(ref=body["ref"],object={"type":"tag","sha":body["sha"]})
         identity = {"version":"v2.0.0","tag":"v2.0.0-rc.42.123","pr":42}
         meta = {"repository":"teric-io/example","commit":"a"*40,"version":"v2.0.0","image":"image","package":"package"}
         proof = {"image_source_commit":"b"*40,"provenance_ref":"test"}
         with patch.dict(os.environ, GITHUB_RUN_ID="123",PACKAGE_ARTIFACT_ID="1",EVIDENCE_ARTIFACT_ID="2"), patch.object(
-                candidate.publisher,"installation_token",installation), patch.object(candidate.release,"api",return_value={"object":{"sha":"a"*40}}), patch.object(candidate.publisher,"github",side_effect=github):
-            candidate.write_tag(identity,meta,proof,"build")
-            candidate.write_tag(identity,meta,proof,"build")
+                signer.publisher,"installation_token",installation), patch.object(candidate.release,"api",return_value={"object":{"sha":"a"*40}}), patch.object(signer.publisher,"github",side_effect=github):
+            signer.write_tag(identity,meta,proof,"build")
+            signer.write_tag(identity,meta,proof,"build")
             self.assertEqual(len(writes),2)
             with self.assertRaisesRegex(ValueError,"different source or evidence"):
-                candidate.write_tag(identity,dict(meta,package="other"),proof,"build")
+                signer.write_tag(identity,dict(meta,package="other"),proof,"build")
             self.assertEqual(len(writes),2)
+
+    def test_only_derived_rc_tag_can_reach_the_publisher(self):
+        metadata = {"repository": "teric-io/example", "commit": "a"*40, "version": "v1.0.0"}
+        proof = {"image_source_commit": "a"*40, "provenance_ref": "fixture"}
+        with patch.dict(os.environ, GITHUB_RUN_ID="18"), patch.object(signer.publisher, "installation_token") as token:
+            for name in ("v1.0.0", "refs/heads/main", "v1.0.0-rc.4.99", "v1.0.0-rc.5.18"):
+                with self.subTest(name=name), self.assertRaisesRegex(ValueError, "derived candidate"):
+                    signer.write_tag({"version":"v1.0.0", "pr":4, "tag":name}, metadata, proof, "ci")
+            token.assert_not_called()
+
+    def test_signer_rejects_untrusted_config_and_actor_before_credentials(self):
+        env = dict(SIGNER_OPERATION="candidate-tag", CANDIDATE_ENABLED="true", RELEASE_TRIGGER_LOGIN="release[bot]",
+                   GITHUB_ACTOR="release[bot]", GITHUB_TRIGGERING_ACTOR="release[bot]", RELEASE_TRIGGER_ACTOR_ID="42",
+                   GITHUB_ACTOR_ID="42", INITIAL_RELEASE_VERSION="v1.0.0", EXPECTED_INITIAL_VERSION="v1.0.0",
+                   EXPECTED_CHECK_WORKFLOW="ci.yml", RELEASE_CHECK_WORKFLOW="ci.yml")
+        with patch.dict(os.environ, env), patch.object(signer.publisher, "installation_token") as token:
+            for key, value in (("SIGNER_OPERATION","stable-release"), ("CANDIDATE_ENABLED","false"),
+                               ("GITHUB_ACTOR_ID","14"), ("GITHUB_TRIGGERING_ACTOR","coder"),
+                               ("EXPECTED_INITIAL_VERSION","v99.0.0"), ("EXPECTED_CHECK_WORKFLOW","other.yml")):
+                with self.subTest(key=key), patch.dict(os.environ, {key:value}), self.assertRaises(ValueError):
+                    signer.authorize()
+            token.assert_not_called()
 
     def test_protected_build_must_pass_on_exact_source(self):
         repo, commit = "teric-io/example", "a"*40
         run = {"repository":{"full_name":repo},"head_repository":{"full_name":repo},"path":".github/workflows/ci.yml",
                "event":"push","head_branch":"main","head_sha":commit,"status":"completed","conclusion":"success","id":99,"run_attempt":1}
         with patch.dict(os.environ, RELEASE_CHECK_WORKFLOW="ci.yml"), patch.object(candidate.release,"api",return_value={"workflow_runs":[run],"total_count":1}):
-            self.assertTrue(candidate.checked_build(repo,commit).endswith("/99/attempts/1"))
+            self.assertTrue(signer.checked_build(repo,commit).endswith("/99/attempts/1"))
             for field, value in (("head_sha", "0"*40), ("conclusion","failure"), ("event","pull_request")):
                 with patch.dict(run, {field:value}), self.assertRaises(ValueError):
-                    candidate.checked_build(repo, commit)
+                    signer.checked_build(repo, commit)
 
     def test_tag_reconciles_same_run_after_main_advances(self):
         repo, sha, new_sha = "teric-io/example", "a"*40, "b"*40
@@ -124,7 +147,7 @@ class SemanticCandidateTests(unittest.TestCase):
             self.assertEqual(method, "GET")
             if "/matching-refs/" in path:
                 return [{"ref": "refs/tags/" + tag, "object": {"type": "tag", "sha": "d"*40}}]
-            return {"tag":tag,"object":{"type":"commit","sha":sha},"message":json.dumps(record)}
+            return {"sha":"d"*40,"tag":tag,"object":{"type":"commit","sha":sha},"message":json.dumps(record,sort_keys=True)}
         from contextlib import ExitStack, chdir, nullcontext
         import sys
         with ExitStack() as stack:
@@ -136,19 +159,23 @@ class SemanticCandidateTests(unittest.TestCase):
             stack.enter_context(patch.dict(os.environ, GITHUB_REPOSITORY=repo,GITHUB_SHA=sha,GITHUB_EVENT_NAME="workflow_dispatch",
                 GITHUB_WORKFLOW_REF=wf,TRUSTED_CUT_WORKFLOW=wf,GITHUB_REF="refs/heads/main",GITHUB_REF_PROTECTED="true",
                 GITHUB_EVENT_PATH="event",GITHUB_OUTPUT="outputs",RELEASE_VERSION=version,GITHUB_RUN_ID="456",
-                IMAGE_REFERENCE=image,PACKAGE_REFERENCE=package,PACKAGE_ARTIFACT_ID="17",EVIDENCE_ARTIFACT_ID="29",CANDIDATE_ENABLED="true"))
+                IMAGE_REFERENCE=image,PACKAGE_REFERENCE=package,PACKAGE_ARTIFACT_ID="17",EVIDENCE_ARTIFACT_ID="29",CANDIDATE_ENABLED="true",
+                SIGNER_OPERATION="candidate-tag", RELEASE_TRIGGER_LOGIN="trigger[bot]", RELEASE_TRIGGER_ACTOR_ID="42",
+                GITHUB_ACTOR="trigger[bot]", GITHUB_TRIGGERING_ACTOR="trigger[bot]", GITHUB_ACTOR_ID="42",
+                EXPECTED_CHECK_WORKFLOW="ci.yml", RELEASE_CHECK_WORKFLOW="ci.yml",
+                INITIAL_RELEASE_VERSION=version, EXPECTED_INITIAL_VERSION=version))
             stack.enter_context(patch.object(sys,"argv",["semantic_candidate.py","tag"]))
             stack.enter_context(patch.object(candidate.release,"api",return_value={"object":{"sha":new_sha}}))
             stack.enter_context(patch.object(candidate.release,"gh",return_value=json.dumps([[{"name":tag,"commit":{"sha":sha}}]])))
             stack.enter_context(patch.object(candidate,"merged_change",return_value=(7,1,new_sha)))
-            stack.enter_context(patch.object(candidate,"checked_build",return_value="check"))
+            stack.enter_context(patch.object(signer,"checked_build",return_value="check"))
             stack.enter_context(patch.object(candidate.release,"verify_run_artifacts"))
-            stack.enter_context(patch.object(candidate.publisher,"installation_token",return_value=nullcontext("fixture")))
-            stack.enter_context(patch.object(candidate.publisher,"github",side_effect=git_api))
-            candidate.main()
-            self.assertIn("tag="+tag,Path("outputs").read_text())
+            stack.enter_context(patch.object(signer.publisher,"installation_token",return_value=nullcontext("fixture")))
+            stack.enter_context(patch.object(signer.publisher,"github",side_effect=git_api))
+            signer.main()
+            self.assertEqual(Path("outputs").read_text().splitlines(), ["tag="+tag, "tag-object="+"d"*40])
             record["package"] = image
             with self.assertRaisesRegex(ValueError,"different source or evidence"):
-                candidate.main()
+                signer.main()
             with patch.object(candidate.release,"gh",return_value="[[]]"), self.assertRaisesRegex(ValueError,"current protected main"):
-                candidate.main()
+                signer.main()
