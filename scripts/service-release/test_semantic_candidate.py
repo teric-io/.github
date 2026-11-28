@@ -92,7 +92,7 @@ class SemanticCandidateTests(unittest.TestCase):
             ref.update(ref=body["ref"],object={"type":"tag","sha":body["sha"]})
         identity = {"version":"v2.0.0","tag":"v2.0.0-rc.42.123","pr":42}
         meta = {"repository":"teric-io/example","commit":"a"*40,"version":"v2.0.0","image":"image","package":"package"}
-        proof = {"image_source_commit":"b"*40,"provenance_ref":"test"}
+        proof = {"image_source_commit":"a"*40,"provenance_ref":"test"}
         with patch.dict(os.environ, GITHUB_RUN_ID="123",PACKAGE_ARTIFACT_ID="1",EVIDENCE_ARTIFACT_ID="2"), patch.object(
                 signer.publisher,"installation_token",installation), patch.object(candidate.release,"api",return_value={"object":{"sha":"a"*40}}), patch.object(signer.publisher,"github",side_effect=github):
             signer.write_tag(identity,meta,proof,"build")
@@ -101,6 +101,16 @@ class SemanticCandidateTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"different source or evidence"):
                 signer.write_tag(identity,dict(meta,package="other"),proof,"build")
             self.assertEqual(len(writes),2)
+
+    def test_unrelated_image_source_rejected_before_mint(self):
+        metadata = {"repository": "teric-io/example", "commit": "a"*40, "version": "v1.0.0"}
+        identity = {"version": "v1.0.0", "pr": 4, "tag": "v1.0.0-rc.4.18"}
+        proof = {"image_source_commit": "b"*40, "provenance_ref": "fixture"}
+        with patch.dict(os.environ, GITHUB_RUN_ID="18", PACKAGE_ARTIFACT_ID="1", EVIDENCE_ARTIFACT_ID="2"), \
+                patch.object(signer.publisher, "installation_token") as token:
+            with self.assertRaisesRegex(ValueError, "image source"):
+                signer.write_tag(identity, metadata, proof, "ci")
+            token.assert_not_called()
 
     def test_only_derived_rc_tag_can_reach_the_publisher(self):
         metadata = {"repository": "teric-io/example", "commit": "a"*40, "version": "v1.0.0"}

@@ -26,9 +26,15 @@ def checked_build(repo, commit):
     return f"https://github.com/{repo}/actions/runs/{run['id']}/attempts/{run['run_attempt']}"
 
 
+def require_image_source(metadata, receipt):
+    release.require(SHA.fullmatch(metadata["commit"]) and receipt.get("image_source_commit") == metadata["commit"],
+                    "Candidate image source differs from the tagged commit")
+
+
 def write_tag(identity, metadata, receipt, build_check):
     repo, commit, tag = metadata["repository"], metadata["commit"], identity["tag"]
-    release.require(identity["version"] == metadata["version"] and SHA.fullmatch(receipt["image_source_commit"])
+    require_image_source(metadata, receipt)
+    release.require(identity["version"] == metadata["version"]
                     and not receipt.get("release_request"), "Candidate evidence mismatch")
     expected_tag = f"{metadata['version']}-rc.{identity['pr']}.{os.environ['GITHUB_RUN_ID']}"
     release.require(tag == expected_tag and release.VERSION.fullmatch(metadata["version"]), "Expected derived candidate tag")
@@ -83,6 +89,7 @@ def authorize():
     release.verify_run_artifacts()
     check = checked_build(metadata["repository"], metadata["commit"])
     receipt = json.loads(Path("evidence/registry-proof.json").read_bytes())
+    require_image_source(metadata, receipt)
     return identity, metadata, receipt, check
 
 
