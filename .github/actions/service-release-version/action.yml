@@ -1,6 +1,9 @@
 name: Assign a semantic candidate version
 description: Resolve the protected merge and its Angular PR description using read-only GitHub access.
 inputs:
+  trusted-workflow:
+    description: Exact protected caller workflow ref from the service contract.
+    required: true
   initial-version:
     description: Stable version planned for the first release.
     required: true
@@ -17,6 +20,7 @@ runs:
     - id: version
       shell: bash
       env:
+        TRUSTED_CUT_WORKFLOW: ${{ inputs.trusted-workflow }}
         INITIAL_RELEASE_VERSION: ${{ inputs.initial-version }}
         GH_TOKEN: ${{ github.token }}
       run: python3 -I "$GITHUB_ACTION_PATH/../../../scripts/service-release/semantic_candidate.py" version

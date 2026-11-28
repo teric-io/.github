@@ -39,7 +39,6 @@ permissions:
   contents: read
   actions: read
   pull-requests: read
-  id-token: write
 
 env:
   RELEASE_VERSION: ${{ inputs.version }}
@@ -56,7 +55,36 @@ env:
   APPROVED_PACKAGE_REPOSITORY: ${{ vars.RELEASE_PACKAGE_REPOSITORY }}
 
 jobs:
+  interface:
+    if: github.repository == 'teric-io/.github' && (github.event_name == 'pull_request' || github.event_name == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - id: unprotected
+        continue-on-error: true
+        uses: ./.github/actions/service-release-version
+        with:
+          initial-version: ${{ inputs.initial-version }}
+          trusted-workflow: teric-io/.github/.github/workflows/test-service-release.yml@refs/heads/main
+      - name: Verify interface and protected caller denial
+        env:
+          OUTCOME: ${{ steps.unprotected.outcome }}
+          TAG_RESULT: ${{ steps.unprotected.outputs.tag }}
+        run: |
+          test "$OUTCOME" = failure && test -z "$TAG_RESULT"
+          test "$RELEASE_CHECK_WORKFLOW" = ci.yml && test "$PACKAGE_ARTIFACT_ID" = 17 && test "$EVIDENCE_ARTIFACT_ID" = 29
+          python3 -m unittest discover -s scripts/service-release -p test_semantic_candidate.py
   tag:
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      id-token: write
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.ref_protected
     environment: service-release-candidate-tag
     runs-on: ubuntu-latest

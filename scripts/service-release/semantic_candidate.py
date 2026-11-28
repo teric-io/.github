@@ -78,11 +78,22 @@ def versions():
                     and not inputs.get("release_request") and not inputs.get("release_version"),
                     "Expected an evidence build with an automatically assigned version")
     tip = release.api(f"repos/{repo}/git/ref/heads/main")["object"]["sha"]
-    release.require(tip == sha, "Candidate must be built from current protected main")
     pages = json.loads(release.gh("api", "--paginate", "--slurp", f"repos/{repo}/tags?per_page=100"))
     stable = [(tuple(map(int, match.groups())), tag) for page in pages for tag in page
               if (match := release.VERSION.fullmatch(tag["name"]))]
     pr, change, parent = merged_change(repo, sha)
+    build = env["GITHUB_RUN_ID"]
+    release.require(re.fullmatch(r"[1-9][0-9]*", build), "Invalid build ID")
+    suffix = f"-rc.{pr}.{build}"
+    prior = [tag for page in pages for tag in page if tag["name"].endswith(suffix)]
+    if prior:
+        release.require(len(prior) == 1 and prior[0]["commit"]["sha"] == sha,
+                        "Existing build tag has different source or duplicate version")
+        tag = prior[0]["name"]
+        version = tag.removesuffix(suffix)
+        release.require(release.VERSION.fullmatch(version), "Unexpected candidate version")
+        return {"version": version, "tag": tag, "pr": pr}
+    release.require(tip == sha, "New candidate must be built from current protected main")
     if stable:
         _, tag = max(stable, key=lambda entry: entry[0])
         baseline = release.api(f"repos/{repo}/releases/tags/{tag['name']}")
@@ -100,8 +111,6 @@ def versions():
     else:
         version = env["INITIAL_RELEASE_VERSION"]
         release.require(release.VERSION.fullmatch(version), "Expected an initial stable version")
-    build = env["GITHUB_RUN_ID"]
-    release.require(re.fullmatch(r"[1-9][0-9]*", build), "Invalid build ID")
     return {"version": version, "tag": f"{version}-rc.{pr}.{build}", "pr": pr}
 
 
@@ -137,6 +146,8 @@ def write_tag(identity, metadata, receipt, build_check):
     with publisher.installation_token() as token:
         ref = existing(token)
         if ref is None:
+            tip = release.api(f"repos/{repo}/git/ref/heads/main")["object"]["sha"]
+            release.require(tip == commit, "New candidate must be built from current protected main")
             obj = publisher.github("POST", prefix + "/tags", token,
                                    {"tag": tag, "message": json.dumps(record, sort_keys=True),
                                     "object": commit, "type": "commit"})
