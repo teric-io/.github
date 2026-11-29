@@ -2,6 +2,8 @@ import hashlib
 import io
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 import zipfile
@@ -65,6 +67,36 @@ class CandidatePackageTests(unittest.TestCase):
     def test_version_must_match_the_stable_request(self):
         with self.assertRaisesRegex(ValueError, "version differs"):
             self.resolve(version="v1.2.4")
+
+    def test_read_only_action_entrypoint_stages_the_selected_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with zipfile.ZipFile(root / "archive.zip", "w") as archive:
+                archive.writestr("oci-layout.tar", b"original layout")
+            self.artifact["digest"] = "sha256:" + hashlib.sha256((root / "archive.zip").read_bytes()).hexdigest()
+            prefix = f"repos/{self.repo}/"
+            endpoints = ["git/ref/tags/" + self.tag, "git/tags/" + self.object, "actions/runs/42",
+                         "actions/runs/42/attempts/1/jobs?per_page=100", "actions/artifacts/17"]
+            (root / "responses.json").write_text(json.dumps({prefix + k: self.api(prefix + k) for k in endpoints}))
+            gh = root / "gh"
+            gh.write_text(f"""#!{sys.executable}
+import json, pathlib, sys
+root = pathlib.Path(__file__).parent
+assert len(sys.argv) == 3 and sys.argv[1] == "api"
+if sys.argv[2] == "{prefix}actions/artifacts/17/zip":
+    sys.stdout.buffer.write((root / "archive.zip").read_bytes())
+else:
+    print(json.dumps(json.loads((root / "responses.json").read_text())[sys.argv[2]]))
+""")
+            gh.chmod(0o700)
+            output = root / "outputs"
+            env = dict(self.env, PATH=tmp, CANDIDATE_TAG=self.tag, CANDIDATE_SIGNER_REVISION=self.signer,
+                       RELEASE_VERSION="v1.2.3", RUNNER_TEMP=tmp, GITHUB_OUTPUT=str(output))
+            subprocess.run([sys.executable, "-I", candidate.__file__], env=env, check=True)
+            result = dict(line.split("=", 1) for line in output.read_text().splitlines())
+            self.assertEqual(Path(result.pop("archive")).read_bytes(), b"original layout")
+            self.assertEqual(result, {"image-reference": self.record["image"], "package-reference": self.record["package"],
+                                      "tag-object": self.object})
 
     def test_inconsistent_candidate_fails_before_download(self):
         for obj, key, value in [
