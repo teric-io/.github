@@ -1,0 +1,36 @@
+name: Retrieve the selected release candidate package
+description: Verify the protected candidate run and its GitHub artifact, then stage the original OCI archive.
+inputs:
+  candidate-tag:
+    description: Exact annotated semantic RC tag requested for promotion.
+    required: true
+  version:
+    description: Stable version from the independently approved release request.
+    required: true
+  signer-revision:
+    description: Admitted full commit SHA of the shared candidate signing workflow.
+    required: true
+outputs:
+  archive:
+    description: Path to the verified original oci-layout.tar on this runner.
+    value: ${{ steps.read.outputs.archive }}
+  image-reference:
+    description: Digest-pinned service image recorded by the candidate signer.
+    value: ${{ steps.read.outputs.image-reference }}
+  package-reference:
+    description: Digest-pinned OCI package recorded by the candidate signer.
+    value: ${{ steps.read.outputs.package-reference }}
+  tag-object:
+    description: Git object ID of the annotated candidate tag.
+    value: ${{ steps.read.outputs.tag-object }}
+runs:
+  using: composite
+  steps:
+    - id: read
+      shell: bash
+      env:
+        CANDIDATE_TAG: ${{ inputs.candidate-tag }}
+        RELEASE_VERSION: ${{ inputs.version }}
+        CANDIDATE_SIGNER_REVISION: ${{ inputs.signer-revision }}
+        GH_TOKEN: ${{ github.token }}
+      run: python3 -I "$GITHUB_ACTION_PATH/../../../scripts/service-release/candidate_package.py"

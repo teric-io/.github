@@ -5,12 +5,14 @@ on:
       - '.github/workflows/*service-release*.yml'
       - 'scripts/service-release/**'
       - '.github/actions/service-release-version/**'
+      - '.github/actions/service-release-candidate-package/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/*service-release*.yml'
       - 'scripts/service-release/**'
       - '.github/actions/service-release-version/**'
+      - '.github/actions/service-release-candidate-package/**'
 
 permissions:
   contents: read
