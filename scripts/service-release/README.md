@@ -108,3 +108,18 @@ Call `service-release-tag.yml` with the same initial version, the computed stabl
 In the cut environment, set `RELEASE_INITIAL_VERSION` (FC uses `v1.0.0`) and `RELEASE_CHECK_WORKFLOW` (FC uses `ci.yml`). The signer checks both against the request. The credential owner enables the candidate operation with `RELEASE_CANDIDATE_TAG_ENABLED=true` after verifying the workflow pin and immutable tag protections. The trigger must dispatch the protected evidence build with its registered identity. Stable publication retains its separate release request and handoff checks.
 
 The signer derives the tag from the reviewed merge and run. It verifies both artifacts, their digests, and the protected CI result. It writes an annotated Git tag and reads back its commit and exact annotation. The receipt contains two outputs, `candidate-tag` and `tag-object` (the annotated object's Git SHA). An identical retry can recover the receipt after main advances. A conflicting record stops.
+
+## Use the candidate package for a stable release
+
+In the service's protected package workflow, use `service-release-candidate-package` for the stable request. Give that job `contents: read` and `actions: read`. The trusted trigger App must be the original actor for both runs. The caller supplies the requested RC tag, the separately approved stable version, and the admitted candidate signer's commit from its reviewed configuration.
+
+```yaml
+- id: candidate
+  uses: teric-io/.github/.github/actions/service-release-candidate-package@<reviewed-action-sha>
+  with:
+    candidate-tag: ${{ inputs.release_candidate }}
+    version: ${{ inputs.release_version }}
+    signer-revision: <admitted-candidate-signer-sha>
+```
+
+The action reads the annotated tag and its successful signing run, downloads the recorded package artifact by ID and checks the GitHub archive digest. It stages the original `oci-layout.tar` in runner temporary storage. Use the `archive`, `image-reference`, `package-reference` and `tag-object` outputs to verify the service's approved request and the actual OCI contents. Pass the verified archive through the stable workflow's normal evidence and signing steps. A missing or expired package holds the release. Service onboarding still requires the candidate tag protections and the independent release-intent and promotion checks.
