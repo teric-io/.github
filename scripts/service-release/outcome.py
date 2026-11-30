@@ -1,5 +1,6 @@
 """Read the original protected service outcome dispatch and its immutable witnesses."""
 
+import datetime
 import hashlib
 import http.client
 import io
@@ -221,6 +222,61 @@ def keys(obj, names):
     require(type(obj) is dict and set(obj) == set(names.split()), "Unexpected witness fields")
 
 
+UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+BASE_FIELDS = frozenset(
+    "schema_version contract_version correlation_id repository_id release_id channel tag delivery_id "
+    "observed_at verification outcome reason".split()
+)
+ATTEMPT_FIELDS = {"source_sha": "sha", "image_source_sha": "sha", "image_digest": "digest", "package_digest": "digest"}
+
+
+def evidence_matches(value, spec, definitions, depth=0):
+    """Match a finite field shape from the enrolled policy without running service code."""
+    if depth > 12:
+        return False
+
+    def match(item, shape):
+        return evidence_matches(item, shape, definitions, depth + 1)
+
+    if isinstance(spec, str):
+        formats = {"id": ID, "uuid": UUID, "sha": SHA, "digest": DIGEST}
+        if spec in formats:
+            return isinstance(value, str) and re.fullmatch(formats[spec], value) is not None
+        if spec == "count":
+            return type(value) is int and 1 <= value <= 32
+        return spec in definitions and match(value, definitions[spec])
+    if not isinstance(spec, dict):
+        return False
+    if set(spec) == {"$enum"}:
+        return isinstance(value, str) and value in spec["$enum"]
+    if set(spec) == {"$items"}:
+        return type(value) is list and 1 <= len(value) <= 32 and all(match(v, spec["$items"]) for v in value)
+    if set(spec) == {"$oneOf"}:
+        return sum(bool(match(value, option)) for option in spec["$oneOf"]) == 1
+    return type(value) is dict and set(value) == set(spec) and all(match(value[k], v) for k, v in spec.items())
+
+
+def check_evidence_fields(data):
+    config = POLICY["evidence_fields"]
+    definitions = config["definitions"]
+    if data["outcome"] == "held":
+        fields = config["held"].get(data["reason"], {})
+        require(set(fields).isdisjoint(BASE_FIELDS | {"attempt", "observation"}), "Unadmitted held fields")
+        extra = set(data) - BASE_FIELDS
+        require(
+            BASE_FIELDS <= set(data) and (not extra or extra == set(fields)) and
+            all(evidence_matches(data[key], fields[key], definitions) for key in extra),
+            "Unexpected held outcome fields",
+        )
+        return
+    require(set(data) == BASE_FIELDS | {"attempt", "observation"}, "Unexpected terminal outcome fields")
+    extra = config["attempt"]
+    require(set(ATTEMPT_FIELDS).isdisjoint(extra), "Enrollment overlaps protected attempt fields")
+    require(evidence_matches(data["attempt"], {**ATTEMPT_FIELDS, **extra}, definitions), "Invalid release attempt")
+    observation = config["observations"][data["outcome"]][data["reason"]]
+    require(evidence_matches(data["observation"], observation, definitions), "Invalid terminal observation")
+
+
 def parse_receipt(raw):
     data = json.loads(raw, object_pairs_hook=publisher.unique_fields)
     require(
@@ -230,21 +286,36 @@ def parse_receipt(raw):
         "Expected canonical receipt",
     )
     require(
-        data["schema_version"] == POLICY["schema"]
+        type(data) is dict
+        and BASE_FIELDS <= set(data)
+        and data["schema_version"] == POLICY["schema"]
         and data["contract_version"] == "1.0"
         and data["repository_id"] == str(REPO_ID)
         and data["channel"] == POLICY["channel"]
         and isinstance(data.get("correlation_id"), str)
         and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", data["correlation_id"])
+        and isinstance(data["release_id"], str)
         and re.fullmatch(ID, data["release_id"])
+        and isinstance(data["tag"], str)
         and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,127}", data["tag"])
+        and isinstance(data["outcome"], str)
         and data["outcome"] in {"held", "failed", "serving"}
+        and isinstance(data["reason"], str)
         and data["reason"] in POLICY["reasons"][data["outcome"]]
         and re.fullmatch(r"[a-z][a-z0-9_]{0,63}", data["reason"]),
         "Unsupported release outcome",
     )
+    require(
+        isinstance(data["delivery_id"], str) and re.fullmatch(UUID, data["delivery_id"])
+        and isinstance(data["observed_at"], str)
+        and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", data["observed_at"]),
+        "Invalid delivery or UTC observation timestamp",
+    )
+    datetime.datetime.strptime(data["observed_at"], "%Y-%m-%dT%H:%M:%SZ")
+    check_evidence_fields(data)
     keys(data["verification"], "run_id run_attempt artifact_id")
-    require(all(re.fullmatch(ID, v) for v in data["verification"].values()), "Unexpected release witness pointer")
+    require(all(isinstance(v, str) and re.fullmatch(ID, v) for v in data["verification"].values()), "Unexpected release witness pointer")
+    require(data["verification"]["run_attempt"] == "1", "Expected original release event attempt")
     return data
 
 
@@ -451,7 +522,7 @@ def release_snapshot(env, receipt, get, download, binary):
             and all(proof[k] == metadata[k] for k in ("repository", "version", "commit", "image", "package")),
             "Unexpected registry proof",
         )
-        if "attempt" in receipt:
+        if receipt["outcome"] in {"serving", "failed"}:
             attempt = receipt["attempt"]
             require(
                 attempt["source_sha"] == source

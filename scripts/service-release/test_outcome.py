@@ -372,25 +372,55 @@ class OutcomeTest(PolicyTest):
                     s.exercise()
                 self.assertEqual((s.key, s.writes), (0, 0))
 
-    def test_untrusted_payload(self):
-        s = Service(self.temp.name)
-
-        def unknown(x):
-            x["release_id"] = "472"
-
-        for name, change in [
-            ("different original input", unknown),
-            ("unbounded note", lambda x: x.update(note="append me")),
-        ]:
-            with self.subTest(name=name):
-                candidate = dict(s.data)
-                change(candidate)
-                data = canon(candidate)
-                s.event["inputs"] = {"receipt": data.decode(), "receipt_sha256": "sha256:" + product.sha(data)}
+    def test_rejects_malformed_receipts_even_when_original_and_archive_match(self):
+        cases = (
+            (2, "unregistered root field", lambda d: d.update(note="user text")),
+            (2, "missing attempt", lambda d: d.pop("attempt")),
+            (1, "missing failed attempt", lambda d: d.pop("attempt")),
+            (0, "attempt on held", lambda d: d.update(attempt={})),
+            (2, "unknown attempt field", lambda d: d["attempt"].update(extra="foo")),
+            (2, "missing attempt field", lambda d: d["attempt"].pop("image_digest")),
+            (2, "malformed digest", lambda d: d["attempt"].update(package_digest="sha256:abc")),
+            (2, "malformed source", lambda d: d["attempt"].update(source_sha="unreviewed")),
+            (2, "wrong additional digest", lambda d: d["attempt"].update(reservation_id="not-a-digest")),
+            (2, "missing observation", lambda d: d.pop("observation")),
+            (2, "extra observation field", lambda d: d["observation"].update(note="unexpected")),
+            (2, "wrong observed state", lambda d: d["observation"].update(state="unknown")),
+            (2, "extra nested field", lambda d: d["observation"]["targets"][0].update(extra=True)),
+            (2, "wrong nested count", lambda d: d["observation"]["targets"][0].update(ordinal=True)),
+            (2, "empty target list", lambda d: d["observation"].update(targets=[])),
+            (2, "bad delivery", lambda d: d.update(delivery_id="not-a-delivery")),
+            (2, "bad timestamp", lambda d: d.update(observed_at="2026-02-31T00:00:00Z")),
+        )
+        for index, name, change in cases:
+            with self.subTest(outcome=index, field=name):
+                s = Service(self.temp.name, index)
+                change(s.data)
+                s.raw = canon(s.data)
+                s.event["inputs"] = {"receipt": s.raw.decode(), "receipt_sha256": "sha256:" + product.sha(s.raw)}
+                s.store(701, "demo-input-222-1", 222, "outcome.json", s.raw)
                 s.save()
                 with self.assertRaises(ValueError):
                     s.exercise()
-                self.assertEqual(s.key, 0)
+                self.assertEqual((s.key, s.writes), (0, 0))
+
+    def test_closed_held_extension_and_original_archive(self):
+        s = Service(self.temp.name, 0)
+        stale = dict(s.data, reason="waiting", previous={"revision": s.source})
+        self.assertEqual(product.parse_receipt(canon(stale)), stale)
+        for bad in (dict(stale, previous={"revision": s.source, "other": True}),
+                    dict(stale, reason="wrong_sender")):
+            with self.assertRaises(ValueError):
+                product.parse_receipt(canon(bad))
+        changed = canon(dict(s.data, release_id="472"))
+        s.event["inputs"] = {"receipt": changed.decode(), "receipt_sha256": "sha256:" + product.sha(changed)}
+        s.save()
+        with self.assertRaisesRegex(ValueError, "Retained receipt differs"):
+            s.exercise()
+        self.assertEqual((s.key, s.writes), (0, 0))
+
+    def test_noncanonical_input(self):
+        s = Service(self.temp.name)
         with self.assertRaises(ValueError):
             product.parse_receipt(s.raw[:-1] + b',"outcome":"serving"}')
         with self.assertRaises(ValueError):

@@ -22,12 +22,16 @@
       "image_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
       "image_source_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "package_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "reservation_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "source_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
     "channel": "production",
     "contract_version": "1.0",
     "correlation_id": "sample-result",
     "delivery_id": "aaaaaaaa-bbbb-cccc-dddd-000000000001",
+    "observation": {
+      "state": "unhealthy"
+    },
     "observed_at": "2026-11-30T19:00:00Z",
     "outcome": "failed",
     "reason": "unhealthy",
@@ -46,12 +50,22 @@
       "image_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
       "image_source_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "package_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "reservation_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "source_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
     "channel": "production",
     "contract_version": "1.0",
     "correlation_id": "sample-result",
     "delivery_id": "aaaaaaaa-bbbb-cccc-dddd-000000000001",
+    "observation": {
+      "state": "ready",
+      "targets": [
+        {
+          "id": "aaaaaaaa-bbbb-cccc-dddd-000000000002",
+          "ordinal": 1
+        }
+      ]
+    },
     "observed_at": "2026-11-30T19:00:00Z",
     "outcome": "serving",
     "reason": "ready",

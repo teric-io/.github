@@ -1,6 +1,56 @@
 {
   "caller": "record-outcome.yml",
   "channel": "production",
+  "evidence_fields": {
+    "attempt": {
+      "reservation_id": "digest"
+    },
+    "definitions": {
+      "example_target": {
+        "id": "uuid",
+        "ordinal": "count"
+      }
+    },
+    "held": {
+      "waiting": {
+        "previous": {
+          "revision": {
+            "$oneOf": [
+              "sha",
+              {
+                "$enum": [
+                  "unknown"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "observations": {
+      "failed": {
+        "unhealthy": {
+          "state": {
+            "$enum": [
+              "unhealthy"
+            ]
+          }
+        }
+      },
+      "serving": {
+        "ready": {
+          "state": {
+            "$enum": [
+              "ready"
+            ]
+          },
+          "targets": {
+            "$items": "example_target"
+          }
+        }
+      }
+    }
+  },
   "failed_verification": "invalid_verification",
   "image_repository": "registry.example/demo",
   "input_artifact": "demo-input",
@@ -21,7 +71,8 @@
     "held": [
       "wrong_sender",
       "prerelease",
-      "invalid_verification"
+      "invalid_verification",
+      "waiting"
     ],
     "serving": [
       "ready"
@@ -36,7 +87,7 @@
   "subject": "repo:example-org@101/demo-service@10101:environment:service-release-cut",
   "trigger_id": "202",
   "trigger_login": "demo-trigger[bot]",
-  "validator_sha256": "1ab6f56f0740b622dfc266a031289ca957894e10d279396eae90ae54851fdcde",
+  "validator_sha256": "74b18008cc5623804f17e752dbc276ecd224d02951a89017db62f9734a190db4",
   "verifier": "verify-publication.yml",
   "verifier_job": "verify",
   "witness_artifact": "demo-event",
