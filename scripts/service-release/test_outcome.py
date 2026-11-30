@@ -93,6 +93,7 @@ class Service:
             "schema_version": 1,
             "repository_id": str(product.REPO_ID),
             "release_id": d["release_id"],
+            "correlation_id": d["correlation_id"],
             "tag": d["tag"],
             "prerelease": False,
             "sender_id": str(self.verrun["actor"]["id"]),
@@ -253,6 +254,38 @@ class OutcomeTest(PolicyTest):
                 self.assertTrue(s.body.startswith(s.original))
                 self.assertIn(f"Example outcome: {result} (", s.body)
                 self.assertTrue(s.body.endswith("sha256:" + product.sha(s.raw) + " -->"))
+
+    def test_original_publication_evidence_must_match_outcome(self):
+        for case in (
+            "different correlation",
+            "missing receipt correlation",
+            "old witness",
+            "wrong attempt",
+            "expired artifact",
+        ):
+            with self.subTest(case=case):
+                s = Service(self.temp.name)
+                if case == "different correlation":
+                    s.w["correlation_id"] = s.data["correlation_id"] + "-other"
+                elif case == "missing receipt correlation":
+                    del s.data["correlation_id"]
+                    s.raw = canon(s.data)
+                    s.event["inputs"] = {
+                        "receipt": s.raw.decode(),
+                        "receipt_sha256": "sha256:" + product.sha(s.raw),
+                    }
+                    s.store(701, "demo-input-222-1", 222, "outcome.json", s.raw)
+                    s.save()
+                elif case == "old witness":
+                    del s.w["correlation_id"]
+                elif case == "wrong attempt":
+                    s.w["verify_run_attempt"] = "2"
+                s.witness()
+                if case == "expired artifact":
+                    s.lookup[s.root + "actions/artifacts/771"]["expired"] = True
+                with self.assertRaises(ValueError):
+                    s.exercise()
+                self.assertEqual((s.key, s.writes), (0, 0))
 
     def test_report_only_verdicts_and_failed_aggregate(self):
         for reason, results, aggregate in [

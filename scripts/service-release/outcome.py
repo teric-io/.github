@@ -234,6 +234,8 @@ def parse_receipt(raw):
         and data["contract_version"] == "1.0"
         and data["repository_id"] == str(REPO_ID)
         and data["channel"] == POLICY["channel"]
+        and isinstance(data.get("correlation_id"), str)
+        and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", data["correlation_id"])
         and re.fullmatch(ID, data["release_id"])
         and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,127}", data["tag"])
         and data["outcome"] in {"held", "failed", "serving"}
@@ -322,13 +324,14 @@ def check_witness(env, receipt, get, download):
     )
     keys(
         w,
-        "schema_version repository_id release_id tag prerelease sender_id verify_run_id verify_run_attempt verdict release_body_sha256",
+        "schema_version repository_id release_id correlation_id tag prerelease sender_id verify_run_id verify_run_attempt verdict release_body_sha256",
     )
     require(
         type(w["schema_version"]) is int
         and w["schema_version"] == 1
         and w["repository_id"] == str(REPO_ID)
         and w["release_id"] == receipt["release_id"]
+        and w["correlation_id"] == receipt["correlation_id"]
         and w["tag"] == receipt["tag"]
         and w["verify_run_id"] == run_id
         and w["verify_run_attempt"] == attempt
