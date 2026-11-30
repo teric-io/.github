@@ -6,7 +6,7 @@ on:
       operation:
         type: string
         default: stable-release
-        description: stable-release or candidate-tag.
+        description: stable-release, candidate-tag, record-outcome or identity-only.
       initial-version:
         type: string
         description: Expected first stable version for a candidate request.
@@ -14,23 +14,18 @@ on:
         type: string
         description: Expected protected CI workflow for a candidate request.
       version:
-        required: true
         type: string
         description: Stable version in vMAJOR.MINOR.PATCH form.
       image-reference:
-        required: true
         type: string
         description: Verified registry image reference pinned by SHA-256.
       package-reference:
-        required: true
         type: string
         description: Verified registry manifest package reference pinned by SHA-256.
       package-artifact-id:
-        required: true
         type: string
         description: ID of the package workflow artifact from this run.
       evidence-artifact-id:
-        required: true
         type: string
         description: Artifact ID from this run containing the service contract, SBOM and registry/provenance evidence.
     outputs:
@@ -107,7 +102,7 @@ jobs:
       - if: inputs.operation == 'stable-release'
         run: python3 -m unittest discover -s scripts/service-release -v
   cut:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.ref_protected
+    if: (inputs.operation == 'stable-release' || inputs.operation == 'candidate-tag') && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.ref_protected
     environment: service-release-cut
     concurrency:
       group: service-release-cut-${{ inputs.version }}
@@ -192,3 +187,131 @@ jobs:
           RELEASE_INSTALLATION_ID: ${{ vars.RELEASE_INSTALLATION_ID }}
           PUBLISHER_SECRET_ARN: ${{ vars.RELEASE_PUBLISHER_SECRET_ARN }}
         run: python3 -I tooling/scripts/service-release/candidate_signer.py tag
+
+  outcome-intake:
+    if: inputs.operation == 'record-outcome' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.ref_protected && vars.SERVICE_RELEASE_OUTCOME_RECORD_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      artifact-id: ${{ steps.store.outputs.artifact-id }}
+    env:
+      SERVICE_RELEASE_OUTCOME_POLICY_SHA256: ${{ vars.SERVICE_RELEASE_OUTCOME_POLICY_SHA256 }}
+      SERVICE_RELEASE_OUTCOME_ENABLED: ${{ vars.SERVICE_RELEASE_OUTCOME_RECORD_ENABLED }}
+      SERVICE_RELEASE_OUTCOME_VERIFIER_BLOB: ${{ vars.SERVICE_RELEASE_OUTCOME_VERIFIER_BLOB }}
+      SERVICE_RELEASE_OUTCOME_CALLER_BLOB: ${{ vars.SERVICE_RELEASE_OUTCOME_CALLER_BLOB }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: service
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: tooling
+          persist-credentials: false
+      - id: capture
+        name: Verify the original service outcome dispatch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHARED_REVISION: ${{ job.workflow_sha }}
+          SHARED_REPOSITORY: ${{ job.workflow_repository }}
+        run: python3 -I tooling/scripts/service-release/outcome.py intake
+      - id: store
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ steps.capture.outputs.artifact-name }}
+          path: ${{ runner.temp }}/${{ steps.capture.outputs.member }}
+          if-no-files-found: error
+
+  record-outcome:
+    needs: outcome-intake
+    if: vars.SERVICE_RELEASE_OUTCOME_SOLE_EDITOR == 'true'
+    environment: service-release-cut
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: service-record-release-outcome
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    env:
+      SERVICE_RELEASE_OUTCOME_POLICY_SHA256: ${{ vars.SERVICE_RELEASE_OUTCOME_POLICY_SHA256 }}
+      SERVICE_RELEASE_OUTCOME_ENABLED: ${{ vars.SERVICE_RELEASE_OUTCOME_RECORD_ENABLED }}
+      SERVICE_RELEASE_OUTCOME_SOLE_EDITOR: ${{ vars.SERVICE_RELEASE_OUTCOME_SOLE_EDITOR }}
+      SERVICE_RELEASE_OUTCOME_VERIFIER_BLOB: ${{ vars.SERVICE_RELEASE_OUTCOME_VERIFIER_BLOB }}
+      SERVICE_RELEASE_OUTCOME_CALLER_BLOB: ${{ vars.SERVICE_RELEASE_OUTCOME_CALLER_BLOB }}
+      RELEASE_PUBLISHER_ROLE_ARN: ${{ vars.RELEASE_PUBLISHER_ROLE_ARN }}
+      RELEASE_PUBLISHER_REGION: ${{ vars.RELEASE_PUBLISHER_REGION }}
+      SERVICE_RELEASE_INTAKE_ARTIFACT_ID: ${{ needs.outcome-intake.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: service
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: tooling
+          persist-credentials: false
+      - name: Verify the intake artifact, original event, release assets and prior notes
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHARED_REVISION: ${{ job.workflow_sha }}
+          SHARED_REPOSITORY: ${{ job.workflow_repository }}
+        run: python3 -I tooling/scripts/service-release/outcome.py verify
+      - if: steps.verify.outputs.needs-write == 'true'
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd
+        with:
+          role-to-assume: ${{ vars.RELEASE_PUBLISHER_ROLE_ARN }}
+          aws-region: ${{ vars.RELEASE_PUBLISHER_REGION }}
+          role-duration-seconds: 900
+      - if: steps.verify.outputs.needs-write == 'true'
+        name: Append and read back the fixed service outcome
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHARED_REVISION: ${{ job.workflow_sha }}
+          SHARED_REPOSITORY: ${{ job.workflow_repository }}
+          RELEASE_APP_ID: ${{ vars.RELEASE_APP_ID }}
+          RELEASE_INSTALLATION_ID: ${{ vars.RELEASE_INSTALLATION_ID }}
+          RELEASE_APP_BOT_ID: ${{ vars.RELEASE_APP_BOT_ID }}
+          PUBLISHER_SECRET_ARN: ${{ vars.RELEASE_PUBLISHER_SECRET_ARN }}
+        run: python3 -I tooling/scripts/service-release/outcome.py record
+
+  identity-only:
+    if: inputs.operation == 'identity-only' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.ref_protected && vars.SERVICE_RELEASE_SIGNER_PROBE_ENABLED == 'true'
+    environment: service-release-cut
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: service
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: tooling
+          persist-credentials: false
+      - name: Verify the service signer trust with an identity-only session
+        env:
+          SERVICE_RELEASE_OUTCOME_POLICY_SHA256: ${{ vars.SERVICE_RELEASE_OUTCOME_POLICY_SHA256 }}
+          SERVICE_RELEASE_DENIED_ACTOR_ID: ${{ vars.SERVICE_RELEASE_SIGNER_PROBE_DENIED_ACTOR_ID }}
+          SERVICE_RELEASE_PROBE_ENABLED: ${{ vars.SERVICE_RELEASE_SIGNER_PROBE_ENABLED }}
+          SHARED_REVISION: ${{ job.workflow_sha }}
+          SHARED_REPOSITORY: ${{ job.workflow_repository }}
+        run: python3 -I tooling/scripts/service-release/signer_identity.py

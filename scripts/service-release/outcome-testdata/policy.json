@@ -1,0 +1,98 @@
+{
+  "caller": "record-outcome.yml",
+  "channel": "production",
+  "evidence_fields": {
+    "attempt": {
+      "reservation_id": "digest"
+    },
+    "definitions": {
+      "example_target": {
+        "id": "uuid",
+        "ordinal": "count"
+      }
+    },
+    "held": {
+      "waiting": {
+        "previous": {
+          "revision": {
+            "$oneOf": [
+              "sha",
+              {
+                "$enum": [
+                  "unknown"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "observations": {
+      "failed": {
+        "unhealthy": {
+          "state": {
+            "$enum": [
+              "unhealthy"
+            ]
+          }
+        }
+      },
+      "serving": {
+        "ready": {
+          "state": {
+            "$enum": [
+              "ready"
+            ]
+          },
+          "targets": {
+            "$items": "example_target"
+          }
+        }
+      }
+    }
+  },
+  "failed_verification": "invalid_verification",
+  "image_repository": "registry.example/demo",
+  "input_artifact": "demo-input",
+  "label": "Example outcome",
+  "marker": "example-outcome.v1",
+  "member": "outcome.json",
+  "owner_id": "101",
+  "package_repository": "registry.example/manifests",
+  "prerelease_reason": "prerelease",
+  "probe": "verify-signer.yml",
+  "publisher_actor": "303",
+  "publisher_app": "404",
+  "publisher_installation": "505",
+  "reasons": {
+    "failed": [
+      "unhealthy"
+    ],
+    "held": [
+      "wrong_sender",
+      "prerelease",
+      "invalid_verification",
+      "waiting"
+    ],
+    "serving": [
+      "ready"
+    ]
+  },
+  "region": "us-west-2",
+  "repository": "example-org/demo-service",
+  "repository_id": "10101",
+  "role": "arn:aws:iam::123456789012:role/example-signer",
+  "schema": "service_event.v1",
+  "service_job": "check-demo",
+  "subject": "repo:example-org@101/demo-service@10101:environment:service-release-cut",
+  "trigger_id": "202",
+  "trigger_login": "demo-trigger[bot]",
+  "validator_sha256": "74b18008cc5623804f17e752dbc276ecd224d02951a89017db62f9734a190db4",
+  "verifier": "verify-publication.yml",
+  "verifier_job": "verify",
+  "witness_artifact": "demo-event",
+  "witness_file": "witness.json",
+  "witness_job": "event-witness",
+  "witness_upload_step": "Retain event witness",
+  "wrong_sender": "wrong_sender"
+}
