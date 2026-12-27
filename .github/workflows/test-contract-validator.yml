@@ -30,6 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           sha256sum --check --strict SHA256SUMS
+          go test -mod=readonly ./...
           go vet -mod=readonly ./...
           export CONTRACT_VALIDATOR="$RUNNER_TEMP/validate"
           go build -mod=readonly -trimpath -buildvcs=false -o "$CONTRACT_VALIDATOR" ./tools/validate-contract

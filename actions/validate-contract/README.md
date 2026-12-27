@@ -10,6 +10,7 @@ Use Go 1.22 or later and Python 3.10 or later. From this directory, run the foll
 
 ```sh
 sha256sum --check --strict SHA256SUMS
+GOWORK=off CGO_ENABLED=0 go test -mod=readonly ./...
 export CONTRACT_VALIDATOR="$(mktemp -d)/validate"
 GOWORK=off CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -o "$CONTRACT_VALIDATOR" ./tools/validate-contract
 python3 -I -B -m unittest discover -s . -v
@@ -24,7 +25,7 @@ Use only reviewed upstream commits. The release manifest in `sources.json` maps 
 Regenerate the checksums from this directory and review every changed file.
 
 ```sh
-sha256sum sources.json infra.contracts.schema.json internal/contractspec/spec.go tools/validate-contract/main.go go.mod go.sum check.py > SHA256SUMS
+sha256sum sources.json infra.contracts.schema.json internal/contractspec/spec.go internal/contractspec/spec_test.go tools/validate-contract/main.go go.mod go.sum check.py > SHA256SUMS
 ```
 
 The reviewed action commit is the trust anchor. Checksums detect release drift. Repeat the tests before updating consumer pins. To roll back, restore the last verified action commit by reviewed change.

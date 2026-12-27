@@ -7,6 +7,7 @@
     "commit": "c599a6ed3eff145c69265775f8a6d798a3723e6b",
     "paths": {
       "internal/contractspec/spec.go": "internal/contractspec/spec.go",
+      "internal/contractspec/spec_test.go": "internal/contractspec/spec_test.go",
       "tools/validate-contract/main.go": "tools/validate-contract/main.go"
     }
   }
