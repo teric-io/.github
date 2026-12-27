@@ -1,0 +1,13 @@
+{
+  "teric-io/teric-meta": {
+    "commit": "05bd2104a6f760c03c6e7f4e081f8d740187a312",
+    "paths": {"architecture/schema/infra.contracts.schema.json": "infra.contracts.schema.json"}
+  },
+  "teric-io/teric-ops": {
+    "commit": "c599a6ed3eff145c69265775f8a6d798a3723e6b",
+    "paths": {
+      "internal/contractspec/spec.go": "internal/contractspec/spec.go",
+      "tools/validate-contract/main.go": "tools/validate-contract/main.go"
+    }
+  }
+}

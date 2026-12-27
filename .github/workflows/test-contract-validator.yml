@@ -1,0 +1,36 @@
+name: Test contract validator
+on:
+  pull_request:
+    paths:
+      - 'actions/validate-contract/**'
+      - '.github/workflows/test-contract-validator.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'actions/validate-contract/**'
+      - '.github/workflows/test-contract-validator.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify release and test synthetic Git objects
+        working-directory: actions/validate-contract
+        env:
+          CGO_ENABLED: '0'
+          GOWORK: 'off'
+          GOTOOLCHAIN: local
+        run: |
+          set -euo pipefail
+          sha256sum --check --strict SHA256SUMS
+          go vet -mod=readonly ./...
+          export CONTRACT_VALIDATOR="$RUNNER_TEMP/validate"
+          go build -mod=readonly -trimpath -buildvcs=false -o "$CONTRACT_VALIDATOR" ./tools/validate-contract
+          python3 -I -B -m unittest discover -s . -v
