@@ -1,0 +1,19 @@
+name: Infrastructure contract
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      # Read only the root contract at the event revision. Never check out the caller.
+      - uses: teric-io/.github/actions/validate-contract@a27828aa42de9ba594aeb3ca8a00318979f956e0
