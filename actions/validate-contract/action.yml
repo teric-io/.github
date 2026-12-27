@@ -6,22 +6,21 @@ runs:
     - name: Verify and build the pinned validator
       id: build
       shell: bash
-      working-directory: ${{ github.action_path }}
       env:
         CGO_ENABLED: '0'
         GOWORK: 'off'
         GOTOOLCHAIN: local
       run: |
         set -euo pipefail
+        cd -- "$GITHUB_ACTION_PATH"
         sha256sum --check --strict SHA256SUMS
         dir=$(mktemp -d "$RUNNER_TEMP/contract.XXXXXXXX")
         go build -mod=readonly -trimpath -buildvcs=false -o "$dir/validate" ./tools/validate-contract
         printf 'validator=%s\n' "$dir/validate" >> "$GITHUB_OUTPUT"
     - name: Check the exact contract revision
       shell: bash
-      working-directory: ${{ github.action_path }}
       env:
         CONTRACT_TOKEN: ${{ github.token }}
         CONTRACT_PR_HEAD: ${{ github.event.pull_request.head.sha }}
         CONTRACT_VALIDATOR: ${{ steps.build.outputs.validator }}
-      run: python3 -I check.py
+      run: python3 -I "$GITHUB_ACTION_PATH/check.py"

@@ -39,9 +39,9 @@ def read_contract(env, fetch=get):
     event = env["GITHUB_EVENT_NAME"]
     if not re.fullmatch(r"teric-io/[A-Za-z0-9_.-]+", repo) or repo.split("/")[1] in (".", ".."):
         raise ValueError("unexpected caller")
-    if event not in ("pull_request", "push", "merge_group"):
+    if event not in ("pull_request_target", "push"):
         raise ValueError("unexpected event")
-    sha = env["CONTRACT_PR_HEAD"] if event == "pull_request" else env["GITHUB_SHA"]
+    sha = env["CONTRACT_PR_HEAD"] if event == "pull_request_target" else env["GITHUB_SHA"]
 
     def obj(kind, oid):
         if not SHA.fullmatch(oid):

@@ -20,7 +20,7 @@ dependency_spec:
 
 class ContractTest(unittest.TestCase):
     def setUp(self):
-        self.env = dict(GITHUB_REPOSITORY=REPO, GITHUB_EVENT_NAME="pull_request",
+        self.env = dict(GITHUB_REPOSITORY=REPO, GITHUB_EVENT_NAME="pull_request_target",
                         CONTRACT_PR_HEAD="1"*40, GITHUB_SHA="2"*40)
         self.entry = dict(path=check.NAME, mode="100644", type="blob", size=len(GOOD), sha="4"*40)
         self.tree = dict(sha="3"*40, tree=[self.entry], truncated=False)
@@ -39,7 +39,7 @@ class ContractTest(unittest.TestCase):
         return check.read_contract(self.env, self.fetch)
 
     def test_each_event_uses_exact_revision(self):
-        for event, digit in [("pull_request", "1"), ("merge_group", "2"), ("push", "2")]:
+        for event, digit in [("pull_request_target", "1"), ("push", "2")]:
             self.env["GITHUB_EVENT_NAME"] = event
             self.calls.clear()
             repo, data = self.read()
@@ -49,7 +49,7 @@ class ContractTest(unittest.TestCase):
 
     def test_no_fallback(self):
         for key, value in [("CONTRACT_PR_HEAD", ""), ("CONTRACT_PR_HEAD", "main"),
-                           ("GITHUB_EVENT_NAME", "pull_request_target"),
+                           ("GITHUB_EVENT_NAME", "pull_request"),
                            ("GITHUB_REPOSITORY", "another/example")]:
             with patch.dict(self.env, {key: value}), self.assertRaises(ValueError):
                 self.read()
