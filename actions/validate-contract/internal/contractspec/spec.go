@@ -1,0 +1,306 @@
+// Package contractspec validates a single Teric infrastructure contract against
+// a trusted local schema. It has no inventory, cloud, or cluster dependencies.
+package contractspec
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"regexp"
+	"sort"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/santhosh-tekuri/jsonschema/v6"
+	"gopkg.in/yaml.v3"
+)
+
+const maxBytes = 4 << 20
+
+var contractRepo = regexp.MustCompile(`^teric-io/[a-zA-Z0-9_.-]+$`)
+
+// ReadFile limits memory before parsing and rejects links, pipes and directories.
+// The caller must control the parent directory and the schema revision.
+func ReadFile(path string) ([]byte, error) {
+	before, err := os.Lstat(path)
+	if err != nil {
+		return nil, err
+	}
+	if !before.Mode().IsRegular() || before.Size() > maxBytes {
+		return nil, fmt.Errorf("expected a regular file of at most 4 MiB")
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	after, err := f.Stat()
+	if err != nil || !os.SameFile(before, after) {
+		return nil, fmt.Errorf("input changed during validation")
+	}
+	b, err := io.ReadAll(io.LimitReader(f, maxBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if len(b) > maxBytes {
+		return nil, fmt.Errorf("file exceeds 4 MiB")
+	}
+	return b, nil
+}
+
+// Infrastructure contracts are untrusted data. Only a local, reviewed schema
+// is executable validation policy. Never follow links from a repository.
+type offlineSchema struct{}
+
+func (offlineSchema) Load(string) (any, error) {
+	return nil, fmt.Errorf("external schemas are disabled")
+}
+
+func LoadSchema(path string) (*jsonschema.Schema, error) {
+	b, err := ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	return CompileSchema(b)
+}
+
+func CompileSchema(b []byte) (*jsonschema.Schema, error) {
+	var doc map[string]any
+	if json.Unmarshal(b, &doc) != nil || doc["$schema"] != "https://json-schema.org/draft/2020-12/schema" || doc["$id"] != "https://github.com/teric-io/teric-meta/blob/main/architecture/schema/infra.contracts.schema.json" {
+		return nil, fmt.Errorf("expected the teric-meta infrastructure contract schema")
+	}
+	compiler := jsonschema.NewCompiler()
+	compiler.UseLoader(offlineSchema{})
+	compiler.AssertFormat()
+	id := doc["$id"].(string)
+	if err := compiler.AddResource(id, doc); err != nil {
+		return nil, err
+	}
+	return compiler.Compile(id)
+}
+
+type Check struct {
+	Subject, Target, Category, Expect, Purpose, Evidence string
+	TargetRepo                                           string `json:"target_repo"`
+	Protected                                            bool
+}
+type Spec struct {
+	Coverage string
+	Checks   map[string]Check
+}
+
+var errStructure = fmt.Errorf("contract YAML exceeds structural limits")
+var errMapping = fmt.Errorf("expected one unambiguous YAML mapping (max 4 MiB)")
+
+// yaml.v3 builds a tree before it returns the first Node. Bound its input
+// without parsing or trusting quotes, comments or balanced delimiters.
+// Count all flow openings (never refund a closing delimiter), block indentation,
+// compact block indicators per line, and structural punctuation across the file.
+// Require UTF-8 so a UTF-16 BOM cannot bypass the scanner.
+func preflight(b []byte) error {
+	if len(b) > maxBytes || !utf8.Valid(b) {
+		return errMapping
+	}
+	leading := true
+	indent, compact, opens, marks := 0, 0, 0, 0
+	for _, r := range string(b) {
+		switch r {
+		case '\n', '\r', '\u0085', '\u2028', '\u2029':
+			leading, indent, compact = true, 0, 0
+			marks++
+		case ' ', '\t', '\ufeff':
+			if leading {
+				indent++
+			}
+		default:
+			// A %TAG directive could copy a long URI prefix into every tag.
+			if leading && r == '%' {
+				return errStructure
+			}
+			leading = false
+			switch r {
+			case '[', '{':
+				opens++
+			case '-', '?', ':':
+				compact++
+			case ']', '}', ',', '&', '*', '!', '|', '>':
+			default:
+				continue
+			}
+			marks++
+		}
+		if indent > 64 || compact > 64 || opens > 256 || marks > 65536 {
+			return errStructure
+		}
+	}
+	return nil
+}
+
+// Walk the expanded document before Node.Decode. Charge every alias use,
+// including repeated scalar bytes. The depth limit also terminates cycles.
+type budget struct {
+	nodes, bytes int
+}
+
+func (left *budget) visit(n *yaml.Node, depth int) error {
+	left.nodes--
+	left.bytes -= len(n.Value)
+	if depth > 64 || left.nodes < 0 || left.bytes < 0 {
+		return errStructure
+	}
+	switch n.Kind {
+	case yaml.MappingNode:
+		// yaml.v3 compares all pairs of keys when decoding a mapping.
+		if len(n.Content) > 2*2048 {
+			return errStructure
+		}
+		seen := map[string]bool{}
+		for i := 0; i < len(n.Content); i += 2 {
+			k := n.Content[i]
+			if k.Kind != yaml.ScalarNode || k.Tag != "!!str" || seen[k.Value] {
+				return errMapping
+			}
+			seen[k.Value] = true
+		}
+	case yaml.AliasNode:
+		if n.Alias == nil {
+			return errMapping
+		}
+		return left.visit(n.Alias, depth+1)
+	case yaml.DocumentNode, yaml.SequenceNode:
+	case yaml.ScalarNode:
+		switch n.Tag {
+		case "!!timestamp":
+			n.Tag = "!!str"
+		case "!!str", "!!int", "!!float", "!!bool", "!!null":
+		default:
+			return errMapping
+		}
+	default:
+		return errMapping
+	}
+	for _, child := range n.Content {
+		if err := left.visit(child, depth+1); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Decode bounds both the legacy inventory reader and schema validation.
+func Decode(b []byte) (map[string]any, error) {
+	if err := preflight(b); err != nil {
+		return nil, err
+	}
+	decoder := yaml.NewDecoder(bytes.NewReader(b))
+	var root, extra yaml.Node
+	if decoder.Decode(&root) != nil || decoder.Decode(&extra) != io.EOF {
+		return nil, errMapping
+	}
+	left := budget{nodes: 65536, bytes: maxBytes}
+	if err := left.visit(&root, 0); err != nil {
+		return nil, err
+	}
+	var doc map[string]any
+	if root.Decode(&doc) != nil || doc == nil {
+		return nil, errMapping
+	}
+	return doc, nil
+}
+
+var fieldName = regexp.MustCompile(`^[a-z0-9_-]{1,80}$`)
+
+// Report the failing field without echoing values, source lines or parser
+// exceptions. Even a malformed contract may contain sensitive material.
+func schemaProblem(err error) error {
+	v, ok := err.(*jsonschema.ValidationError)
+	if !ok {
+		return fmt.Errorf("schema mismatch")
+	}
+	for len(v.Causes) > 0 {
+		v = v.Causes[0]
+	}
+	var path []string
+	for _, part := range v.InstanceLocation {
+		if !fieldName.MatchString(part) {
+			part = "?"
+		}
+		path = append(path, part)
+	}
+	return fmt.Errorf("schema mismatch at /%s (%T)", strings.Join(path, "/"), v.ErrorKind)
+}
+
+// Parse allows legacy and partial results for migration reporting. Use
+// ValidateFile for a CI pass/fail decision.
+func Parse(schema *jsonschema.Schema, repo string, b []byte) (Spec, error) {
+	var spec Spec
+	doc, err := Decode(b)
+	if err != nil {
+		return spec, err
+	}
+	if doc["repository"] != repo || !contractRepo.MatchString(repo) {
+		return spec, fmt.Errorf("repository mismatch")
+	}
+	// Identify old files for migration only. They cannot pass validation.
+	if _, exists := doc["dependency_spec"]; doc["contract_version"] == "1.0" && !exists {
+		spec.Coverage = "legacy"
+		return spec, nil
+	}
+	if schema == nil {
+		return spec, fmt.Errorf("central schema unavailable")
+	}
+	if err := schema.Validate(doc); err != nil {
+		return spec, schemaProblem(err)
+	}
+	raw, err := json.Marshal(doc["dependency_spec"])
+	if err != nil || json.Unmarshal(raw, &spec) != nil || spec.Checks == nil {
+		return spec, fmt.Errorf("invalid dependency_spec")
+	}
+	seen := map[[3]string]string{}
+	ids := make([]string, 0, len(spec.Checks))
+	for id := range spec.Checks {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	for _, id := range ids {
+		x := spec.Checks[id]
+		if strings.HasPrefix(x.Subject, "repo:") && x.Subject != "repo:"+strings.TrimPrefix(repo, "teric-io/") {
+			return spec, fmt.Errorf("foreign subject at %s", id)
+		}
+		if strings.HasPrefix(x.Target, "repo:") && "teric-io/"+strings.TrimPrefix(x.Target, "repo:") != x.TargetRepo {
+			return spec, fmt.Errorf("target repository mismatch at %s", id)
+		}
+		if x.Target == x.Subject {
+			return spec, fmt.Errorf("self reference at %s", id)
+		}
+		key := [3]string{x.Subject, x.Category, x.Target}
+		if prior := seen[key]; prior != "" {
+			return spec, fmt.Errorf("duplicate or contradictory checks %s and %s", prior, id)
+		}
+		seen[key] = id
+	}
+	return spec, nil
+}
+
+// ValidateFile rejects legacy and incomplete contracts. Only migration
+// failures return a nonempty Spec so the inventory can report coverage.
+func ValidateFile(schemaPath, repo, path string) (Spec, error) {
+	schema, err := LoadSchema(schemaPath)
+	if err != nil {
+		return Spec{}, err
+	}
+	b, err := ReadFile(path)
+	if err != nil {
+		return Spec{}, err
+	}
+	spec, err := Parse(schema, repo, b)
+	if err != nil {
+		return Spec{}, err
+	}
+	if spec.Coverage != "complete" {
+		return spec, fmt.Errorf("migration incomplete")
+	}
+	return spec, nil
+}

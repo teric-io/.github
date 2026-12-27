@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/teric-io/teric-meta/blob/main/architecture/schema/infra.contracts.schema.json",
+  "title": "Teric repository infrastructure contract",
+  "description": "Every active repository declares dependencies in one root infra.contracts.yaml. Partial coverage blocks compliance.",
+  "type": "object",
+  "required": [
+    "contract_version",
+    "repository",
+    "project",
+    "updated_at",
+    "dependency_spec"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "1.1"
+    },
+    "repository": {
+      "$ref": "#/$defs/repo"
+    },
+    "dependency_spec": {
+      "$ref": "#/$defs/spec"
+    },
+    "project": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,79}$"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "resources": {
+      "type": "object"
+    },
+    "env_vars": {
+      "type": "object"
+    },
+    "github_actions": {
+      "type": "object"
+    },
+    "nats_jetstream": {
+      "type": "object"
+    },
+    "sidecar_couplings": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "ccr_exceptions": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "ccr_exception_history": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "$defs": {
+    "repo": {
+      "type": "string",
+      "pattern": "^teric-io/[A-Za-z0-9_.-]+$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "\\S"
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coverage",
+        "checks"
+      ],
+      "properties": {
+        "coverage": {
+          "enum": [
+            "partial",
+            "complete"
+          ]
+        },
+        "checks": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]{0,79}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/check"
+          }
+        },
+        "no_dependencies_reason": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "if": {
+        "properties": {
+          "checks": {
+            "maxProperties": 0
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "no_dependencies_reason"
+        ],
+        "properties": {
+          "coverage": {
+            "const": "complete"
+          }
+        }
+      },
+      "else": {
+        "not": {
+          "required": [
+            "no_dependencies_reason"
+          ]
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject",
+        "target",
+        "category",
+        "expect",
+        "target_repo",
+        "purpose",
+        "evidence",
+        "protected"
+      ],
+      "properties": {
+        "subject": {
+          "type": "string",
+          "pattern": "^(service|repo):[A-Za-z0-9_.-]+$"
+        },
+        "target": {
+          "type": "string",
+          "maxLength": 512,
+          "anyOf": [
+            {
+              "pattern": "^aws:(global|[a-z]{2}(-[a-z]+)+-[0-9]+):aws_[a-z0-9_]+:[^\\s]+$"
+            },
+            {
+              "pattern": "^k8s:[a-z0-9.-]*:[A-Za-z0-9]+:[a-z0-9.-]+$"
+            },
+            {
+              "pattern": "^(service|repo|stream|kv):[A-Za-z0-9._-]+$"
+            },
+            {
+              "pattern": "^(db|db_instance|consumer):[^\\s:]+:[^\\s:]+$"
+            },
+            {
+              "pattern": "^(workflow|library|github_action|github-app|github-package|github-hook|github_environment|github_event|github_secrets|github_vars|runner|principal|host|http|route|image|tf|mcp_profile|external):[^\\s]+$"
+            },
+            {
+              "pattern": "^subject:([A-Za-z0-9_-]+|\\*)(\\.([A-Za-z0-9_-]+|\\*))*(\\.>)?$"
+            }
+          ],
+          "pattern": "^[^\\x00-\\x1f\\x7f?#]+$"
+        },
+        "category": {
+          "enum": [
+            "runtime",
+            "authentication",
+            "delivery",
+            "recovery",
+            "administration",
+            "permission",
+            "consumer"
+          ]
+        },
+        "expect": {
+          "enum": [
+            "required",
+            "optional",
+            "forbidden",
+            "planned",
+            "historical"
+          ]
+        },
+        "target_repo": {
+          "$ref": "#/$defs/repo"
+        },
+        "purpose": {
+          "$ref": "#/$defs/text"
+        },
+        "evidence": {
+          "type": "string",
+          "maxLength": 384,
+          "pattern": "^teric-io/[A-Za-z0-9_.-]+@[0-9a-f]{40}:[A-Za-z0-9_./-]+(:[1-9][0-9]*)?$",
+          "not": {
+            "pattern": ":/|/\\.\\.(/|:|$)|:\\.\\./"
+          }
+        },
+        "protected": {
+          "type": "boolean"
+        }
+      },
+      "if": {
+        "required": [
+          "protected"
+        ],
+        "properties": {
+          "protected": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "expect": {
+            "const": "required"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "dependency_spec": {
+            "required": [
+              "no_dependencies_reason"
+            ]
+          }
+        }
+      },
+      "then": {
+        "maxProperties": 5
+      }
+    }
+  ]
+}
