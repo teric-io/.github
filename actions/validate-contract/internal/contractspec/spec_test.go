@@ -92,3 +92,30 @@ func TestExpandedBudget(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// A large repository repeats hyphenated names in its service IDs, resource
+// names and evidence paths. These hyphens cannot start YAML sequence entries.
+func TestPreflightHyphenatedNames(t *testing.T) {
+	body := "items:\n" + strings.Repeat("  - "+strings.Repeat("a-B-1-", 11)+"z\n", 2000)
+	doc, err := Decode([]byte(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := len(doc["items"].([]any)); got != 2000 {
+		t.Fatalf("decoded %d items", got)
+	}
+	// Count every sequence marker and line break. Keep the exact boundary
+	// even when there are identifier hyphens on every line.
+	atLimit := strings.Repeat("- a-b\n", 32768)
+	if preflight([]byte(atLimit)) != nil {
+		t.Fatal("rejected the structural boundary")
+	}
+	for _, suffix := range []string{"-", "a-", "-a", "a--b", "a-β", "é-b", "a- ", "a-\n", ":", ","} {
+		if preflight([]byte(atLimit+suffix)) != errStructure {
+			t.Errorf("missed structural punctuation %q", suffix)
+		}
+	}
+	if preflight([]byte(strings.Repeat("a-", 65)+"b")) != errStructure {
+		t.Fatal("line limit must still charge every hyphen")
+	}
+}
