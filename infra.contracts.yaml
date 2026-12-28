@@ -201,7 +201,7 @@ dependency_spec:
       expect: optional
       protected: false
       target_repo: teric-io/.github
-      purpose: Supply the configured release app bot id to the reusable release job when selected.
+      purpose: Verify the bot account associated with the release before accepting the candidate.
       evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-candidate.yml:52
     input-vars-release-app-id:
       subject: repo:.github
@@ -210,7 +210,7 @@ dependency_spec:
       expect: optional
       protected: false
       target_repo: teric-io/.github
-      purpose: Supply the configured release app id to the reusable release job when selected.
+      purpose: Select the GitHub App that can create the draft release.
       evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-cut.yml:93
     input-vars-release-candidate-tag-enabled:
       subject: repo:.github
@@ -219,7 +219,7 @@ dependency_spec:
       expect: optional
       protected: false
       target_repo: teric-io/.github
-      purpose: Supply the configured release candidate tag enabled to the reusable release job when selected.
+      purpose: Enable candidate tagging only for callers that opt in.
       evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:114
     input-vars-release-check-workflow:
       subject: repo:.github
@@ -228,7 +228,7 @@ dependency_spec:
       expect: optional
       protected: false
       target_repo: teric-io/.github
-      purpose: Supply the configured release check workflow to the reusable release job when selected.
+      purpose: Identify the workflow whose checks authorize candidate publication.
       evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:116
     input-vars-release-cut-workflow-ref:
       subject: repo:.github
@@ -237,7 +237,7 @@ dependency_spec:
       expect: optional
       protected: false
       target_repo: teric-io/.github
-      purpose: Supply the configured release cut workflow ref to the reusable release job when selected.
+      purpose: Check that the caller matches the approved workflow and ref.
       evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-cut.yml:83
     input-vars-release-handoff-enabled:
       subject: repo:.github
@@ -246,7 +246,7 @@ dependency_spec:
       expect: optional
       protected: false
       target_repo: teric-io/.github
-      purpose: Supply the configured release handoff enabled to the reusable release job when selected.
+      purpose: Enable the delegated publication path for an opted-in caller.
       evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:120
     input-vars-release-image-repository:
       subject: repo:.github
@@ -255,7 +255,7 @@ dependency_spec:
       expect: optional
       protected: false
       target_repo: teric-io/.github
-      purpose: Supply the configured release image repository to the reusable release job when selected.
+      purpose: "Reject image references outside the caller\u2019s approved registry repository."
       evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-cut.yml:84
     input-vars-release-initial-version:
       subject: repo:.github
@@ -264,7 +264,7 @@ dependency_spec:
       expect: optional
       protected: false
       target_repo: teric-io/.github
-      purpose: Supply the configured release initial version to the reusable release job when selected.
+      purpose: Seed the version calculation when the caller has no earlier release.
       evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:115
     input-vars-release-installation-id:
       subject: repo:.github
@@ -273,7 +273,7 @@ dependency_spec:
       expect: optional
       protected: false
       target_repo: teric-io/.github
-      purpose: Supply the configured release installation id to the reusable release job when selected.
+      purpose: "Scope the publisher to the caller\u2019s GitHub App installation."
       evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:177
     input-vars-release-package-repository:
       subject: repo:.github
@@ -282,7 +282,7 @@ dependency_spec:
       expect: optional
       protected: false
       target_repo: teric-io/.github
-      purpose: Supply the configured release package repository to the reusable release job when selected.
+      purpose: "Reject package references outside the caller\u2019s approved registry repository."
       evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-cut.yml:85
     input-vars-release-publisher-region:
       subject: repo:.github
@@ -291,7 +291,7 @@ dependency_spec:
       expect: optional
       protected: false
       target_repo: teric-io/.github
-      purpose: Supply the configured release publisher region to the reusable release job when selected.
+      purpose: Select the AWS region used by the release publisher.
       evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:170
     input-vars-release-publisher-role-arn:
       subject: repo:.github
@@ -300,7 +300,7 @@ dependency_spec:
       expect: optional
       protected: false
       target_repo: teric-io/.github
-      purpose: Supply the configured release publisher role arn to the reusable release job when selected.
+      purpose: Identify the caller-selected AWS role used for release signing.
       evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:169
     input-vars-release-publisher-secret-arn:
       subject: repo:.github
@@ -309,7 +309,7 @@ dependency_spec:
       expect: optional
       protected: false
       target_repo: teric-io/.github
-      purpose: Supply the configured release publisher secret arn to the reusable release job when selected.
+      purpose: Select the signing credential by reference for the delegated publisher.
       evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:179
     input-vars-release-trigger-actor-id:
       subject: repo:.github
@@ -318,7 +318,7 @@ dependency_spec:
       expect: optional
       protected: false
       target_repo: teric-io/.github
-      purpose: Supply the configured release trigger actor id to the reusable release job when selected.
+      purpose: Verify the numeric identity of the bot that initiated the workflow.
       evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:121
     input-vars-release-trigger-login:
       subject: repo:.github
@@ -327,7 +327,7 @@ dependency_spec:
       expect: optional
       protected: false
       target_repo: teric-io/.github
-      purpose: Supply the configured release trigger login to the reusable release job when selected.
+      purpose: Cross-check the login of the workflow trigger bot.
       evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:122
     input-vars-service-release-outcome-caller-blob:
       subject: repo:.github
@@ -336,7 +336,7 @@ dependency_spec:
       expect: optional
       protected: false
       target_repo: teric-io/.github
-      purpose: Supply the configured service release outcome caller blob to the reusable release job when selected.
+      purpose: Check the pinned caller contents before recording a release outcome.
       evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:204
     input-vars-service-release-outcome-policy-sha256:
       subject: repo:.github
@@ -345,7 +345,7 @@ dependency_spec:
       expect: optional
       protected: false
       target_repo: teric-io/.github
-      purpose: Supply the configured service release outcome policy sha256 to the reusable release job when selected.
+      purpose: Verify the digest of the outcome policy before accepting a result.
       evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:201
     input-vars-service-release-outcome-record-enabled:
       subject: repo:.github
@@ -354,7 +354,7 @@ dependency_spec:
       expect: optional
       protected: false
       target_repo: teric-io/.github
-      purpose: Supply the configured service release outcome record enabled to the reusable release job when selected.
+      purpose: Allow the caller to opt in to recording authenticated release outcomes.
       evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:192
     input-vars-service-release-outcome-sole-editor:
       subject: repo:.github
@@ -363,7 +363,7 @@ dependency_spec:
       expect: optional
       protected: false
       target_repo: teric-io/.github
-      purpose: Supply the configured service release outcome sole editor to the reusable release job when selected.
+      purpose: Check the sole-editor restriction before accepting outcome changes.
       evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:233
     input-vars-service-release-outcome-verifier-blob:
       subject: repo:.github
@@ -372,7 +372,7 @@ dependency_spec:
       expect: optional
       protected: false
       target_repo: teric-io/.github
-      purpose: Supply the configured service release outcome verifier blob to the reusable release job when selected.
+      purpose: Verify the pinned outcome checker used by the caller.
       evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:203
     input-vars-service-release-signer-probe-denied-actor-id:
       subject: repo:.github
@@ -381,8 +381,7 @@ dependency_spec:
       expect: optional
       protected: false
       target_repo: teric-io/.github
-      purpose: Supply the configured service release signer probe denied actor id to the reusable release job when
-        selected.
+      purpose: Identify the actor expected to be denied by the signer test.
       evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:313
     input-vars-service-release-signer-probe-enabled:
       subject: repo:.github
@@ -391,7 +390,7 @@ dependency_spec:
       expect: optional
       protected: false
       target_repo: teric-io/.github
-      purpose: Supply the configured service release signer probe enabled to the reusable release job when selected.
+      purpose: Run the signer access test only for opted-in callers.
       evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:291
     locked-jest:
       subject: repo:.github
