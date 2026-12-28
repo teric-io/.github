@@ -94,6 +94,10 @@ type Spec struct {
 var errStructure = fmt.Errorf("contract YAML exceeds structural limits")
 var errMapping = fmt.Errorf("expected one unambiguous YAML mapping (max 4 MiB)")
 
+func asciiAlnum(b byte) bool {
+	return 'a' <= b && b <= 'z' || 'A' <= b && b <= 'Z' || '0' <= b && b <= '9'
+}
+
 // yaml.v3 builds a tree before it returns the first Node. Bound its input
 // without parsing or trusting quotes, comments or balanced delimiters.
 // Count all flow openings (never refund a closing delimiter), block indentation,
@@ -105,7 +109,7 @@ func preflight(b []byte) error {
 	}
 	leading := true
 	indent, compact, opens, marks := 0, 0, 0, 0
-	for _, r := range string(b) {
+	for i, r := range string(b) {
 		switch r {
 		case '\n', '\r', '\u0085', '\u2028', '\u2029':
 			leading, indent, compact = true, 0, 0
@@ -129,7 +133,12 @@ func preflight(b []byte) error {
 			default:
 				continue
 			}
-			marks++
+			// A hyphen between ASCII letters or digits cannot introduce
+			// a sequence or separate documents. The line limit above
+			// still charges every hyphen, including those in identifiers.
+			if r != '-' || i == 0 || i+1 == len(b) || !asciiAlnum(b[i-1]) || !asciiAlnum(b[i+1]) {
+				marks++
+			}
 		}
 		if indent > 64 || compact > 64 || opens > 256 || marks > 65536 {
 			return errStructure
