@@ -2,11 +2,15 @@ name: Test contract validator
 on:
   pull_request:
     paths:
+      - 'infra.contracts.yaml'
+      - '.github/workflows/infra-contract.yml'
       - 'actions/validate-contract/**'
       - '.github/workflows/test-contract-validator.yml'
   push:
     branches: [main]
     paths:
+      - 'infra.contracts.yaml'
+      - '.github/workflows/infra-contract.yml'
       - 'actions/validate-contract/**'
       - '.github/workflows/test-contract-validator.yml'
 
