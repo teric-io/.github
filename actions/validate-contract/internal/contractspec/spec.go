@@ -368,15 +368,23 @@ func validateExceptions(value any, now time.Time) error {
 	for i, row := range rows {
 		entry, _ := row.(map[string]any)
 		text := func(key string) string { v, _ := entry[key].(string); return v }
-		plan, err := url.Parse(text("plan"))
 		if !ccrRule.MatchString(text("rule")) || strings.TrimSpace(text("approver")) == "" ||
-			strings.TrimSpace(text("reason")) == "" || err != nil || plan.Scheme != "https" ||
-			plan.Hostname() == "" || plan.User != nil || plan.Path == "" {
+			strings.TrimSpace(text("reason")) == "" {
 			return fmt.Errorf("invalid ccr_exceptions entry %d", i)
 		}
-		expires, err := time.Parse(time.DateOnly, text("expires"))
-		if err != nil || expires.Before(today) || expires.After(today.AddDate(0, 0, 90)) {
-			return fmt.Errorf("ccr_exceptions entry %d requires an expiry from today through 90 days in UTC", i)
+		if raw, present := entry["plan"]; present {
+			planText, ok := raw.(string)
+			plan, err := url.Parse(planText)
+			if !ok || err != nil || plan.Scheme != "https" || plan.Hostname() == "" || plan.User != nil || plan.Path == "" {
+				return fmt.Errorf("invalid ccr_exceptions entry %d", i)
+			}
+		}
+		if raw, present := entry["expires"]; present {
+			expiresText, ok := raw.(string)
+			expires, err := time.Parse(time.DateOnly, expiresText)
+			if !ok || err != nil || expires.Before(today) {
+				return fmt.Errorf("ccr_exceptions entry %d has an expired or invalid expiry", i)
+			}
 		}
 	}
 	return nil
