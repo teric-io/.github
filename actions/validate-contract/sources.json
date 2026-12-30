@@ -1,6 +1,6 @@
 {
   "teric-io/teric-meta": {
-    "commit": "05bd2104a6f760c03c6e7f4e081f8d740187a312",
+    "commit": "00615b32ab4a17735939736a69514bff8eabd416",
     "paths": {"architecture/schema/infra.contracts.schema.json": "infra.contracts.schema.json"}
   },
   "teric-io/teric-ops": {

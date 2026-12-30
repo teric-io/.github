@@ -162,6 +162,12 @@
               "pattern": "^(workflow|library|github_action|github-app|github-package|github-hook|github_environment|github_event|github_secrets|github_vars|runner|principal|host|http|route|image|tf|mcp_profile|external):[^\\s]+$"
             },
             {
+              "pattern": "^workflow_(vars|secrets):workflow:[A-Za-z0-9_.-]*[A-Za-z0-9_-][A-Za-z0-9_.-]*/\\.github/workflows/[A-Za-z0-9_.-]+\\.ya?ml/[A-Za-z0-9_]+$"
+            },
+            {
+              "pattern": "^workflow_environment:workflow:[A-Za-z0-9_.-]*[A-Za-z0-9_-][A-Za-z0-9_.-]*/\\.github/workflows/[A-Za-z0-9_.-]+\\.ya?ml/[A-Za-z0-9_.-]*[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_.-]*[A-Za-z0-9_-][A-Za-z0-9_.-]*)*$"
+            },
+            {
               "pattern": "^subject:([A-Za-z0-9_-]+|\\*)(\\.([A-Za-z0-9_-]+|\\*))*(\\.>)?$"
             }
           ],
@@ -205,6 +211,27 @@
           "type": "boolean"
         }
       },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "target": {
+                "pattern": "^workflow_(vars|secrets|environment):"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "category": {
+                "const": "delivery"
+              },
+              "subject": {
+                "pattern": "^repo:"
+              }
+            }
+          }
+        }
+      ],
       "if": {
         "required": [
           "protected"
