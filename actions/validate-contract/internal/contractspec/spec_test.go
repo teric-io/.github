@@ -190,20 +190,27 @@ dependency_spec:
 `
 	valid := exception + "    expires: " + time.Now().UTC().AddDate(0, 0, 7).Format(time.DateOnly) + "\n"
 	for _, body := range []string{partial, complete} {
+		write(body + exception)
+		if _, _, err := ValidateForCI(schemaPath, repo, file); err != nil {
+			t.Fatal("standing exception without expiry", err)
+		}
 		write(body + valid)
 		if _, _, err := ValidateForCI(schemaPath, repo, file); err != nil {
 			t.Fatal(err)
 		}
+		write(body + exception + "    expires: 2999-01-01\n")
+		if _, _, err := ValidateForCI(schemaPath, repo, file); err != nil {
+			t.Fatal("explicit future expiry", err)
+		}
 		for _, bad := range []string{
-			exception,
 			exception + "    expires: 2020-01-02\n",
 			exception + "    expires: 2027-02-29\n",
-			exception + "    expires: 2999-01-01\n",
+			exception + "    expires: yesterday\n",
 			strings.Replace(valid, "M10", "M13", 1),
 			strings.Replace(valid, "    approver: owner\n", "", 1),
 			strings.Replace(valid, "https://github.com", "not-a-link", 1),
 			strings.Replace(valid, "reason: sensitive", "reason: ' '", 1),
-			valid + strings.TrimPrefix(exception, "ccr_exceptions:\n"),
+			valid + strings.TrimPrefix(exception, "ccr_exceptions:\n") + "    expires: 2020-01-02\n",
 		} {
 			write(body + bad)
 			if _, warning, err := ValidateForCI(schemaPath, repo, file); err == nil || warning != "" || strings.Contains(err.Error(), "sensitive") {
@@ -228,6 +235,25 @@ dependency_spec:
 	if _, _, err := ValidateForCI(schemaPath, repo, file); err == nil || strings.Contains(err.Error(), "sensitive") {
 		t.Fatal("accepted or disclosed secret field")
 	}
+
+	const standingExample = `ccr_exceptions:
+  - rule: M9
+    workload: example-workload
+    reason: Existing workload lacks preStop drain
+    approver: platform-team
+`
+	write(complete + standingExample)
+	if _, _, err := ValidateForCI(schemaPath, repo, file); err != nil {
+		t.Fatal("rejected standing exception example", err)
+	}
+	write(partial + standingExample)
+	if _, warning, err := ValidateForCI(schemaPath, repo, file); err != nil || warning == "" {
+		t.Fatal("rejected partial contract with standing exception example", err)
+	}
+	write(complete + standingExample + "    plan: not-a-link\n")
+	if _, _, err := ValidateForCI(schemaPath, repo, file); err == nil {
+		t.Fatal("accepted malformed plan link")
+	}
 }
 
 func TestCIExceptionWindow(t *testing.T) {
@@ -237,12 +263,24 @@ func TestCIExceptionWindow(t *testing.T) {
 		expiry any
 		ok     bool
 	}{
-		{"2026-12-29", false}, {"2026-12-30", true}, {"2027-03-30", true}, {"2027-03-31", false},
-		{true, false}, {nil, false}, {"2027-02-29", false}, {"2026-12-31T00:00:00Z", false},
+		{"2026-12-29", false}, {"2026-12-30", true}, {"2027-03-30", true}, {"2027-03-31", true},
+		{"2999-01-01", true}, {true, false}, {nil, false}, {"2027-02-29", false}, {"2026-12-31T00:00:00Z", false},
 	} {
 		row := map[string]any{"rule": "M12", "reason": "Compatibility window", "approver": "owner", "plan": "https://github.com/teric-io/teric-planning/pull/123", "expires": tc.expiry}
 		if (validateExceptions([]any{row}, now) == nil) != tc.ok {
 			t.Errorf("unexpected result for %v", tc.expiry)
 		}
+	}
+	standing := map[string]any{"rule": "M12", "reason": "Compatibility window", "approver": "owner", "plan": "https://github.com/teric-io/teric-planning/pull/123"}
+	if err := validateExceptions([]any{standing}, now); err != nil {
+		t.Fatal("standing exception without expiry", err)
+	}
+	example := map[string]any{"rule": "M9", "workload": "example-workload", "reason": "Existing workload lacks preStop drain", "approver": "platform-team"}
+	if err := validateExceptions([]any{example}, now); err != nil {
+		t.Fatal("rejected standing exception example", err)
+	}
+	example["plan"] = "not-a-link"
+	if err := validateExceptions([]any{example}, now); err == nil {
+		t.Fatal("accepted malformed plan link")
 	}
 }
