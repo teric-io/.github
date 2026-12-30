@@ -32,6 +32,14 @@ PARTIAL = GOOD.split(b"  coverage:")[0] + b"""  coverage: partial
       evidence: teric-io/example@0123456789012345678901234567890123456789:main.go:30
 """
 
+STANDING_EXCEPTION = b"""ccr_exceptions:
+  - rule: M10
+    reason: Recorded exception for migration.
+    approver: owner
+"""
+
+PARTIAL_STANDING = PARTIAL + STANDING_EXCEPTION
+
 
 class ContractTest(unittest.TestCase):
     def setUp(self):
@@ -99,6 +107,14 @@ class ContractTest(unittest.TestCase):
             self.assertEqual(output.getvalue(), "::warning::Valid partial infrastructure contract. "
                              "Dependency coverage remains incomplete. Run inventory QA before retirement.\n")
 
+    def test_partial_standing_exception_passes_with_warning(self):
+        with patch("sys.stdout", new_callable=io.StringIO) as output:
+            self.assertTrue(check.validate(os.environ["CONTRACT_VALIDATOR"], REPO, PARTIAL_STANDING))
+            self.assertEqual(output.getvalue(), "::warning::Valid partial infrastructure contract. "
+                             "Dependency coverage remains incomplete. Run inventory QA before retirement.\n")
+            self.assertNotIn(b"Recorded exception", output.getvalue().encode())
+            self.assertNotIn(b"owner", output.getvalue().encode())
+
     def test_no_validator_diagnostics_in_workflow_output(self):
         with patch("sys.stdout", new_callable=io.StringIO) as output, patch("check.subprocess.run") as run:
             run.return_value.stderr = b"private diagnostic\n::error::untrusted"
@@ -125,6 +141,12 @@ class ContractTest(unittest.TestCase):
             PARTIAL + b"password: synthetic\n",
             PARTIAL.replace(b"2026-12-27", b"2026-02-30"),
             PARTIAL.replace(b"teric-io/example", b"teric-io/other"),
+            PARTIAL_STANDING + b"    expires: 2020-01-02\n",
+            PARTIAL_STANDING.replace(b"    reason: Recorded exception for migration.\n", b""),
+            PARTIAL_STANDING.replace(b"    approver: owner\n", b""),
+            PARTIAL_STANDING.replace(b"rule: M10", b"rule: M13"),
+            PARTIAL_STANDING + b"    plan: not-a-link\n",
+            PARTIAL_STANDING + b"password: synthetic\n",
             GOOD.replace(b"1.1", b"1.0"),
             GOOD.replace(b"2026-12-27", b"2026-02-30"),
             GOOD.replace(b"teric-io/example", b"teric-io/other"),
