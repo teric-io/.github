@@ -4,7 +4,7 @@
     "paths": {"architecture/schema/infra.contracts.schema.json": "infra.contracts.schema.json"}
   },
   "teric-io/teric-ops": {
-    "commit": "077e67749a31fddf1ce337368adbe67d5809b983",
+    "commit": "7a3c98b41aa116368830070b18c706b553d9024e",
     "paths": {
       "internal/contractspec/spec.go": "internal/contractspec/spec.go",
       "internal/contractspec/spec_test.go": "internal/contractspec/spec_test.go",

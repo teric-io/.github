@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestBoundedRegularFile(t *testing.T) {
@@ -117,5 +118,131 @@ func TestPreflightHyphenatedNames(t *testing.T) {
 	}
 	if preflight([]byte(strings.Repeat("a-", 65)+"b")) != errStructure {
 		t.Fatal("line limit must still charge every hyphen")
+	}
+}
+
+func TestValidateForCIPartialCoverage(t *testing.T) {
+	schemaPath := os.Getenv("INVENTORY_CONTRACT_SCHEMA")
+	if schemaPath == "" {
+		t.Skip("set INVENTORY_CONTRACT_SCHEMA to the reviewed teric-meta file")
+	}
+	const repo = "teric-io/api"
+	const complete = `contract_version: "1.1"
+project: demo
+repository: teric-io/api
+updated_at: "2026-12-26"
+dependency_spec:
+  coverage: complete
+  checks:
+    events:
+      subject: service:api
+      target: stream:EVENTS
+      category: runtime
+      expect: required
+      protected: false
+      target_repo: teric-io/home-k3s
+      purpose: Publish events.
+      evidence: teric-io/api@0123456789012345678901234567890123456789:main.go:30
+`
+	dir := t.TempDir()
+	file := filepath.Join(dir, "infra.contracts.yaml")
+	write := func(body string) {
+		t.Helper()
+		if err := os.WriteFile(file, []byte(body), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	write(complete)
+	spec, warning, err := ValidateForCI(schemaPath, repo, file)
+	if err != nil || warning != "" || spec.Coverage != "complete" {
+		t.Fatalf("complete contract: coverage=%s warning=%q err=%v", spec.Coverage, warning, err)
+	}
+
+	partial := strings.Replace(complete, "coverage: complete", "coverage: partial", 1)
+	write(partial)
+	spec, warning, err = ValidateForCI(schemaPath, repo, file)
+	if err != nil || spec.Coverage != "partial" {
+		t.Fatalf("partial contract rejected: coverage=%s err=%v", spec.Coverage, err)
+	}
+	if !strings.Contains(warning, "coverage partial") || !strings.Contains(warning, "open coverage gaps") {
+		t.Fatalf("partial warning missing gaps: %q", warning)
+	}
+	if strings.Contains(warning, "Publish events") || strings.Contains(warning, "sensitive") {
+		t.Fatalf("warning disclosed contract text: %q", warning)
+	}
+	if _, err := ValidateFile(schemaPath, repo, file); err == nil || err.Error() != "migration incomplete" {
+		t.Fatalf("completeness check lost: %v", err)
+	}
+
+	planned := strings.Replace(partial, "expect: required", "expect: planned", 1)
+	write(planned)
+	_, warning, err = ValidateForCI(schemaPath, repo, file)
+	if err != nil || !strings.Contains(warning, "planned checks: 1") || strings.Contains(warning, "events") {
+		t.Fatalf("planned gap omitted: warning=%q err=%v", warning, err)
+	}
+
+	const exception = `ccr_exceptions:
+  - rule: M10
+    reason: sensitive
+    approver: owner
+    plan: https://github.com/teric-io/teric-planning/pull/123
+`
+	valid := exception + "    expires: " + time.Now().UTC().AddDate(0, 0, 7).Format(time.DateOnly) + "\n"
+	for _, body := range []string{partial, complete} {
+		write(body + valid)
+		if _, _, err := ValidateForCI(schemaPath, repo, file); err != nil {
+			t.Fatal(err)
+		}
+		for _, bad := range []string{
+			exception,
+			exception + "    expires: 2020-01-02\n",
+			exception + "    expires: 2027-02-29\n",
+			exception + "    expires: 2999-01-01\n",
+			strings.Replace(valid, "M10", "M13", 1),
+			strings.Replace(valid, "    approver: owner\n", "", 1),
+			strings.Replace(valid, "https://github.com", "not-a-link", 1),
+			strings.Replace(valid, "reason: sensitive", "reason: ' '", 1),
+			valid + strings.TrimPrefix(exception, "ccr_exceptions:\n"),
+		} {
+			write(body + bad)
+			if _, warning, err := ValidateForCI(schemaPath, repo, file); err == nil || warning != "" || strings.Contains(err.Error(), "sensitive") {
+				t.Fatal("accepted or exposed invalid CCR exception")
+			}
+		}
+		write(body + strings.Replace(exception, "ccr_exceptions:", "ccr_exception_history:", 1))
+		if _, _, err := ValidateForCI(schemaPath, repo, file); err != nil {
+			t.Fatal("history is not an active exception", err)
+		}
+	}
+
+	write("contract_version: '1.0'\nrepository: teric-io/api\n")
+	if _, _, err := ValidateForCI(schemaPath, repo, file); err == nil {
+		t.Fatal("accepted legacy contract")
+	}
+	write(strings.Replace(complete, "2026-12-26", "2026-02-30", 1))
+	if _, _, err := ValidateForCI(schemaPath, repo, file); err == nil {
+		t.Fatal("accepted invalid date")
+	}
+	write(complete + "password: sensitive\n")
+	if _, _, err := ValidateForCI(schemaPath, repo, file); err == nil || strings.Contains(err.Error(), "sensitive") {
+		t.Fatal("accepted or disclosed secret field")
+	}
+}
+
+func TestCIExceptionWindow(t *testing.T) {
+	// No external schema is needed for the date-boundary tests.
+	now := time.Date(2026, 12, 29, 22, 30, 0, 0, time.FixedZone("MST", -7*3600))
+	for _, tc := range []struct {
+		expiry any
+		ok     bool
+	}{
+		{"2026-12-29", false}, {"2026-12-30", true}, {"2027-03-30", true}, {"2027-03-31", false},
+		{true, false}, {nil, false}, {"2027-02-29", false}, {"2026-12-31T00:00:00Z", false},
+	} {
+		row := map[string]any{"rule": "M12", "reason": "Compatibility window", "approver": "owner", "plan": "https://github.com/teric-io/teric-planning/pull/123", "expires": tc.expiry}
+		if (validateExceptions([]any{row}, now) == nil) != tc.ok {
+			t.Errorf("unexpected result for %v", tc.expiry)
+		}
 	}
 }
