@@ -49,7 +49,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Load the trusted gate from the base branch and read only the proposed root file.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/infra-contract.yml:4
+      evidence: teric-io/.github@2ebb1034f72a59c568bf562613a9d8b8cf9bca1b:.github/workflows/infra-contract.yml:4
     event-push:
       subject: repo:.github
       target: github_event:push
@@ -121,277 +121,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Run the checks and reusable jobs on GitHub-hosted Ubuntu runners.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/infra-contract.yml:15
-    input-secrets-aws-deploy-role-arn:
-      subject: repo:.github
-      target: github_secrets:.github/AWS_DEPLOY_ROLE_ARN
-      category: delivery
-      expect: historical
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Select the first fallback pruning role.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/lambda-version-prune.yml:64
-    input-secrets-aws-deployment-role-arn:
-      subject: repo:.github
-      target: github_secrets:.github/AWS_DEPLOYMENT_ROLE_ARN
-      category: delivery
-      expect: historical
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Select the alternate fallback pruning role.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/lambda-version-prune.yml:64
-    input-secrets-aws-role-arn:
-      subject: repo:.github
-      target: github_secrets:.github/aws_role_arn
-      category: delivery
-      expect: historical
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Read a caller-selected pruning role.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/lambda-version-prune.yml:64
-    input-secrets-cross-repo-writer-private-key:
-      subject: repo:.github
-      target: github_secrets:.github/cross_repo_writer_private_key
-      category: delivery
-      expect: historical
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Authorize the downstream notification.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/notify-downstream.yml:46
-    input-secrets-orchestrator-dispatch-token:
-      subject: repo:.github
-      target: github_secrets:.github/ORCHESTRATOR_DISPATCH_TOKEN
-      category: delivery
-      expect: historical
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Authorize failure dispatch.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/ci-investigation-dispatch.yml:182
-    input-secrets-release-app-private-key:
-      subject: repo:.github
-      target: github_secrets:.github/RELEASE_APP_PRIVATE_KEY
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Mint a release installation token for the draft release job.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-cut.yml:94
-    input-vars-cross-repo-writer-app-id:
-      subject: repo:.github
-      target: github_vars:.github/CROSS_REPO_WRITER_APP_ID
-      category: delivery
-      expect: historical
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Select the app for downstream notification.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/notify-downstream.yml:45
-    input-vars-orchestrator-api-url:
-      subject: repo:.github
-      target: github_vars:.github/ORCHESTRATOR_API_URL
-      category: delivery
-      expect: historical
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Select the investigation endpoint.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/ci-investigation-dispatch.yml:132
-    input-vars-release-app-bot-id:
-      subject: repo:.github
-      target: github_vars:.github/RELEASE_APP_BOT_ID
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Verify the bot account associated with the release before accepting the candidate.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-candidate.yml:52
-    input-vars-release-app-id:
-      subject: repo:.github
-      target: github_vars:.github/RELEASE_APP_ID
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Select the GitHub App that can create the draft release.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-cut.yml:93
-    input-vars-release-candidate-tag-enabled:
-      subject: repo:.github
-      target: github_vars:.github/RELEASE_CANDIDATE_TAG_ENABLED
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Enable candidate tagging only for callers that opt in.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:114
-    input-vars-release-check-workflow:
-      subject: repo:.github
-      target: github_vars:.github/RELEASE_CHECK_WORKFLOW
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Identify the workflow whose checks authorize candidate publication.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:116
-    input-vars-release-cut-workflow-ref:
-      subject: repo:.github
-      target: github_vars:.github/RELEASE_CUT_WORKFLOW_REF
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Check that the caller matches the approved workflow and ref.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-cut.yml:83
-    input-vars-release-handoff-enabled:
-      subject: repo:.github
-      target: github_vars:.github/RELEASE_HANDOFF_ENABLED
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Enable the delegated publication path for an opted-in caller.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:120
-    input-vars-release-image-repository:
-      subject: repo:.github
-      target: github_vars:.github/RELEASE_IMAGE_REPOSITORY
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: "Reject image references outside the caller\u2019s approved registry repository."
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-cut.yml:84
-    input-vars-release-initial-version:
-      subject: repo:.github
-      target: github_vars:.github/RELEASE_INITIAL_VERSION
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Seed the version calculation when the caller has no earlier release.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:115
-    input-vars-release-installation-id:
-      subject: repo:.github
-      target: github_vars:.github/RELEASE_INSTALLATION_ID
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: "Scope the publisher to the caller\u2019s GitHub App installation."
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:177
-    input-vars-release-package-repository:
-      subject: repo:.github
-      target: github_vars:.github/RELEASE_PACKAGE_REPOSITORY
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: "Reject package references outside the caller\u2019s approved registry repository."
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-cut.yml:85
-    input-vars-release-publisher-region:
-      subject: repo:.github
-      target: github_vars:.github/RELEASE_PUBLISHER_REGION
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Select the AWS region used by the release publisher.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:170
-    input-vars-release-publisher-role-arn:
-      subject: repo:.github
-      target: github_vars:.github/RELEASE_PUBLISHER_ROLE_ARN
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Identify the caller-selected AWS role used for release signing.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:169
-    input-vars-release-publisher-secret-arn:
-      subject: repo:.github
-      target: github_vars:.github/RELEASE_PUBLISHER_SECRET_ARN
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Select the signing credential by reference for the delegated publisher.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:179
-    input-vars-release-trigger-actor-id:
-      subject: repo:.github
-      target: github_vars:.github/RELEASE_TRIGGER_ACTOR_ID
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Verify the numeric identity of the bot that initiated the workflow.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:121
-    input-vars-release-trigger-login:
-      subject: repo:.github
-      target: github_vars:.github/RELEASE_TRIGGER_LOGIN
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Cross-check the login of the workflow trigger bot.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:122
-    input-vars-service-release-outcome-caller-blob:
-      subject: repo:.github
-      target: github_vars:.github/SERVICE_RELEASE_OUTCOME_CALLER_BLOB
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Check the pinned caller contents before recording a release outcome.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:204
-    input-vars-service-release-outcome-policy-sha256:
-      subject: repo:.github
-      target: github_vars:.github/SERVICE_RELEASE_OUTCOME_POLICY_SHA256
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Verify the digest of the outcome policy before accepting a result.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:201
-    input-vars-service-release-outcome-record-enabled:
-      subject: repo:.github
-      target: github_vars:.github/SERVICE_RELEASE_OUTCOME_RECORD_ENABLED
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Allow the caller to opt in to recording authenticated release outcomes.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:192
-    input-vars-service-release-outcome-sole-editor:
-      subject: repo:.github
-      target: github_vars:.github/SERVICE_RELEASE_OUTCOME_SOLE_EDITOR
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Check the sole-editor restriction before accepting outcome changes.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:233
-    input-vars-service-release-outcome-verifier-blob:
-      subject: repo:.github
-      target: github_vars:.github/SERVICE_RELEASE_OUTCOME_VERIFIER_BLOB
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Verify the pinned outcome checker used by the caller.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:203
-    input-vars-service-release-signer-probe-denied-actor-id:
-      subject: repo:.github
-      target: github_vars:.github/SERVICE_RELEASE_SIGNER_PROBE_DENIED_ACTOR_ID
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Identify the actor expected to be denied by the signer test.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:313
-    input-vars-service-release-signer-probe-enabled:
-      subject: repo:.github
-      target: github_vars:.github/SERVICE_RELEASE_SIGNER_PROBE_ENABLED
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Run the signer access test only for opted-in callers.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:291
+      evidence: teric-io/.github@2ebb1034f72a59c568bf562613a9d8b8cf9bca1b:.github/workflows/infra-contract.yml:15
     locked-jest:
       subject: repo:.github
       target: library:npm:jest@29.7.0
@@ -446,15 +176,6 @@ dependency_spec:
       target_repo: teric-io/.github
       purpose: The disabled extractor installed this module with no version constraint.
       evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/architecture-extractor.yml:110
-    release-environment:
-      subject: repo:.github
-      target: github_environment:.github/service-release-cut
-      category: delivery
-      expect: optional
-      protected: false
-      target_repo: teric-io/.github
-      purpose: Apply the named release environment when the calling repository enables a release.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-cut.yml:42
     sample-consumer:
       subject: repo:.github
       target: workflow:test-e2e-sample/.github/workflows/infra-contract.yml
@@ -581,15 +302,15 @@ dependency_spec:
       target_repo: teric-io/.github
       purpose: Pass release artifacts to later jobs.
       evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-package.yml:57
-    use-validate-contract-ca01c862:
+    use-validate-contract-9527ace7:
       subject: repo:.github
-      target: github_action:teric-io/.github/actions/validate-contract@ca01c862e1619d550d13044dcaa418df4c7c9e66
+      target: github_action:teric-io/.github/actions/validate-contract@9527ace7c9ed571bda29cb27d6ab8f680b193d92
       category: delivery
       expect: required
       protected: false
       target_repo: teric-io/.github
       purpose: Run the immutable contract validator without checking out caller code.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/infra-contract.yml:19
+      evidence: teric-io/.github@2ebb1034f72a59c568bf562613a9d8b8cf9bca1b:.github/workflows/infra-contract.yml:19
     workflow-architecture-extractor:
       subject: repo:.github
       target: workflow:.github/.github/workflows/architecture-extractor.yml
@@ -625,7 +346,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Validate the root contract on trusted PR events and pushes to main.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/infra-contract.yml:1
+      evidence: teric-io/.github@2ebb1034f72a59c568bf562613a9d8b8cf9bca1b:.github/workflows/infra-contract.yml:1
     workflow-infra-references-reconcile:
       subject: repo:.github
       target: workflow:.github/.github/workflows/infra-references-reconcile.yml
@@ -796,7 +517,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Read repository contents for validate in infra-contract.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/infra-contract.yml:11
+      evidence: teric-io/.github@2ebb1034f72a59c568bf562613a9d8b8cf9bca1b:.github/workflows/infra-contract.yml:11
     token-infra-references-reconcile-retired-contents-read:
       subject: repo:.github
       target: external:github-token:.github/.github/workflows/infra-references-reconcile.yml:retired:contents:read
@@ -1202,3 +923,345 @@ dependency_spec:
       target_repo: teric-io/.github
       purpose: Read workflow runs and artifacts for round-trip in test-service-release.
       evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-service-release.yml:19
+    input-secrets-orchestrator-dispatch-token:
+      subject: repo:.github
+      target: github_secrets:.github/ORCHESTRATOR_DISPATCH_TOKEN
+      category: delivery
+      expect: historical
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Record the historical dispatch input for the E2E and PR CI failure handlers. Both standalone workflows are disabled.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/e2e-failure-handler.yml:94
+    template-ci-investigation-dispatch-secrets-orchestrator-dispatch-token:
+      subject: repo:.github
+      target: workflow_secrets:workflow:.github/.github/workflows/ci-investigation-dispatch.yml/ORCHESTRATOR_DISPATCH_TOKEN
+      category: delivery
+      expect: historical
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Historical template input in ci-investigation-dispatch.yml. Authorize failure dispatch.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/ci-investigation-dispatch.yml:182
+    template-ci-investigation-dispatch-vars-orchestrator-api-url:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/ci-investigation-dispatch.yml/ORCHESTRATOR_API_URL
+      category: delivery
+      expect: historical
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Historical template input in ci-investigation-dispatch.yml. Select the investigation endpoint.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/ci-investigation-dispatch.yml:132
+    template-lambda-version-prune-secrets-aws-deployment-role-arn:
+      subject: repo:.github
+      target: workflow_secrets:workflow:.github/.github/workflows/lambda-version-prune.yml/AWS_DEPLOYMENT_ROLE_ARN
+      category: delivery
+      expect: historical
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Historical template input in lambda-version-prune.yml. Select the alternate fallback pruning role.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/lambda-version-prune.yml:64
+    template-lambda-version-prune-secrets-aws-deploy-role-arn:
+      subject: repo:.github
+      target: workflow_secrets:workflow:.github/.github/workflows/lambda-version-prune.yml/AWS_DEPLOY_ROLE_ARN
+      category: delivery
+      expect: historical
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Historical template input in lambda-version-prune.yml. Select the first fallback pruning role.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/lambda-version-prune.yml:64
+    template-lambda-version-prune-secrets-aws-role-arn:
+      subject: repo:.github
+      target: workflow_secrets:workflow:.github/.github/workflows/lambda-version-prune.yml/aws_role_arn
+      category: delivery
+      expect: historical
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Historical template input in lambda-version-prune.yml. Read a caller-selected pruning role.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/lambda-version-prune.yml:64
+    template-notify-downstream-secrets-cross-repo-writer-private-key:
+      subject: repo:.github
+      target: workflow_secrets:workflow:.github/.github/workflows/notify-downstream.yml/cross_repo_writer_private_key
+      category: delivery
+      expect: historical
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Historical template input in notify-downstream.yml. Authorize the downstream notification.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/notify-downstream.yml:46
+    template-notify-downstream-vars-cross-repo-writer-app-id:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/notify-downstream.yml/CROSS_REPO_WRITER_APP_ID
+      category: delivery
+      expect: historical
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Historical template input in notify-downstream.yml. Select the app for downstream notification.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/notify-downstream.yml:45
+    template-candidate-vars-release-app-bot-id:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-candidate.yml/RELEASE_APP_BOT_ID
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-candidate.yml. Verify the bot account associated with the release before accepting the candidate.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-candidate.yml:52
+    template-cut-environment-service-release-cut:
+      subject: repo:.github
+      target: workflow_environment:workflow:.github/.github/workflows/service-release-cut.yml/service-release-cut
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-cut.yml. Apply the named release environment when the calling repository enables a release.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-cut.yml:42
+    template-cut-secrets-release-app-private-key:
+      subject: repo:.github
+      target: workflow_secrets:workflow:.github/.github/workflows/service-release-cut.yml/RELEASE_APP_PRIVATE_KEY
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-cut.yml. Mint a release installation token for the draft release job.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-cut.yml:94
+    template-cut-vars-release-app-id:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-cut.yml/RELEASE_APP_ID
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-cut.yml. Select the GitHub App that can create the draft release.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-cut.yml:93
+    template-cut-vars-release-cut-workflow-ref:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-cut.yml/RELEASE_CUT_WORKFLOW_REF
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-cut.yml. Check that the caller matches the approved workflow and ref.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-cut.yml:83
+    template-cut-vars-release-image-repository:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-cut.yml/RELEASE_IMAGE_REPOSITORY
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: "Conditional template input in service-release-cut.yml. Reject image references outside the caller\u2019s approved registry repository."
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-cut.yml:84
+    template-cut-vars-release-package-repository:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-cut.yml/RELEASE_PACKAGE_REPOSITORY
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: "Conditional template input in service-release-cut.yml. Reject package references outside the caller\u2019s approved registry repository."
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-cut.yml:85
+    template-publish-environment-service-release-cut:
+      subject: repo:.github
+      target: workflow_environment:workflow:.github/.github/workflows/service-release-publish.yml/service-release-cut
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-publish.yml. Apply the named release environment when the calling repository enables a release.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-publish.yml:106
+    template-publish-vars-release-app-bot-id:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-publish.yml/RELEASE_APP_BOT_ID
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-publish.yml. Check the bot identity for the publisher.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-publish.yml:178
+    template-publish-vars-release-app-id:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-publish.yml/RELEASE_APP_ID
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-publish.yml. Identify the App for release signing and publication.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-publish.yml:176
+    template-publish-vars-release-candidate-tag-enabled:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-publish.yml/RELEASE_CANDIDATE_TAG_ENABLED
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-publish.yml. Enable candidate tagging only for callers that opt in.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-publish.yml:114
+    template-publish-vars-release-check-workflow:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-publish.yml/RELEASE_CHECK_WORKFLOW
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-publish.yml. Identify the workflow whose checks authorize candidate publication.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-publish.yml:116
+    template-publish-vars-release-cut-workflow-ref:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-publish.yml/RELEASE_CUT_WORKFLOW_REF
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-publish.yml. Check that the caller matches the approved workflow and ref.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-publish.yml:119
+    template-publish-vars-release-handoff-enabled:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-publish.yml/RELEASE_HANDOFF_ENABLED
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-publish.yml. Enable the delegated publication path for an opted-in caller.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-publish.yml:120
+    template-publish-vars-release-image-repository:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-publish.yml/RELEASE_IMAGE_REPOSITORY
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: "Conditional template input in service-release-publish.yml. Reject image references outside the caller\u2019s approved registry repository."
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-publish.yml:158
+    template-publish-vars-release-initial-version:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-publish.yml/RELEASE_INITIAL_VERSION
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-publish.yml. Seed the version calculation when the caller has no earlier release.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-publish.yml:115
+    template-publish-vars-release-installation-id:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-publish.yml/RELEASE_INSTALLATION_ID
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: "Conditional template input in service-release-publish.yml. Scope the publisher to the caller\u2019s GitHub App installation."
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-publish.yml:177
+    template-publish-vars-release-package-repository:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-publish.yml/RELEASE_PACKAGE_REPOSITORY
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: "Conditional template input in service-release-publish.yml. Reject package references outside the caller\u2019s approved registry repository."
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-publish.yml:159
+    template-publish-vars-release-publisher-region:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-publish.yml/RELEASE_PUBLISHER_REGION
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-publish.yml. Select the AWS region used by the release publisher.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-publish.yml:170
+    template-publish-vars-release-publisher-role-arn:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-publish.yml/RELEASE_PUBLISHER_ROLE_ARN
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-publish.yml. Identify the caller-selected AWS role used for release signing.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-publish.yml:169
+    template-publish-vars-release-publisher-secret-arn:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-publish.yml/RELEASE_PUBLISHER_SECRET_ARN
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-publish.yml. Select the signing credential by reference for the delegated publisher.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-publish.yml:179
+    template-publish-vars-release-trigger-actor-id:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-publish.yml/RELEASE_TRIGGER_ACTOR_ID
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-publish.yml. Verify the numeric identity of the bot that initiated the workflow.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-publish.yml:121
+    template-publish-vars-release-trigger-login:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-publish.yml/RELEASE_TRIGGER_LOGIN
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-publish.yml. Cross-check the login of the workflow trigger bot.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-publish.yml:122
+    template-publish-vars-service-release-outcome-caller-blob:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-publish.yml/SERVICE_RELEASE_OUTCOME_CALLER_BLOB
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-publish.yml. Check the pinned caller contents before recording a release outcome.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-publish.yml:204
+    template-publish-vars-service-release-outcome-policy-sha256:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-publish.yml/SERVICE_RELEASE_OUTCOME_POLICY_SHA256
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-publish.yml. Verify the digest of the outcome policy before accepting a result.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-publish.yml:201
+    template-publish-vars-service-release-outcome-record-enabled:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-publish.yml/SERVICE_RELEASE_OUTCOME_RECORD_ENABLED
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-publish.yml. Allow the caller to opt in to recording authenticated release outcomes.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-publish.yml:202
+    template-publish-vars-service-release-outcome-sole-editor:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-publish.yml/SERVICE_RELEASE_OUTCOME_SOLE_EDITOR
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-publish.yml. Check the sole-editor restriction before accepting outcome changes.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-publish.yml:247
+    template-publish-vars-service-release-outcome-verifier-blob:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-publish.yml/SERVICE_RELEASE_OUTCOME_VERIFIER_BLOB
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-publish.yml. Verify the pinned outcome checker used by the caller.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-publish.yml:203
+    template-publish-vars-service-release-signer-probe-denied-actor-id:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-publish.yml/SERVICE_RELEASE_SIGNER_PROBE_DENIED_ACTOR_ID
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-publish.yml. Identify the actor expected to be denied by the signer test.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-publish.yml:313
+    template-publish-vars-service-release-signer-probe-enabled:
+      subject: repo:.github
+      target: workflow_vars:workflow:.github/.github/workflows/service-release-publish.yml/SERVICE_RELEASE_SIGNER_PROBE_ENABLED
+      category: delivery
+      expect: optional
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Conditional template input in service-release-publish.yml. Run the signer access test only for opted-in callers.
+      evidence: teric-io/.github@6b10dbee5f6d51ef4fca88d90ec9fd0b995f9a31:.github/workflows/service-release-publish.yml:314
