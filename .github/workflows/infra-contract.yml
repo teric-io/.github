@@ -16,4 +16,4 @@ jobs:
     timeout-minutes: 8
     steps:
       # Read only the root contract at the event revision. Never check out the caller.
-      - uses: teric-io/.github/actions/validate-contract@a27828aa42de9ba594aeb3ca8a00318979f956e0
+      - uses: teric-io/.github/actions/validate-contract@ca01c862e1619d550d13044dcaa418df4c7c9e66

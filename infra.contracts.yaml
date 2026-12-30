@@ -1,7 +1,7 @@
 contract_version: '1.1'
 repository: teric-io/.github
 project: github-automation
-updated_at: '2026-12-27'
+updated_at: '2026-12-30'
 dependency_spec:
   coverage: partial
   checks:
@@ -13,7 +13,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Provide the candidate packaging action to callers.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/actions/service-release-candidate-package/action.yml:1
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/actions/service-release-candidate-package/action.yml:1
     define-service-release-version:
       subject: repo:.github
       target: github_action:.github/.github/actions/service-release-version
@@ -22,7 +22,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Calculate the next version for release publication.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/actions/service-release-version/action.yml:1
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/actions/service-release-version/action.yml:1
     define-validate-contract:
       subject: repo:.github
       target: github_action:.github/actions/validate-contract
@@ -31,7 +31,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Provide the shared read-only root file validator.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:actions/validate-contract/action.yml:1
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:actions/validate-contract/action.yml:1
     event-pull-request:
       subject: repo:.github
       target: github_event:pull_request
@@ -40,7 +40,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Run regression tests on relevant pull requests.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/test-contract-validator.yml:3
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-contract-validator.yml:3
     event-pull-request-target:
       subject: repo:.github
       target: github_event:pull_request_target
@@ -49,7 +49,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Load the trusted gate from the base branch and read only the proposed root file.
-      evidence: teric-io/.github@728ff02446ef560904b5fa6475e5cd5fa54d6454:.github/workflows/infra-contract.yml:4
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/infra-contract.yml:4
     event-push:
       subject: repo:.github
       target: github_event:push
@@ -58,7 +58,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Validate changes that reach main.
-      evidence: teric-io/.github@728ff02446ef560904b5fa6475e5cd5fa54d6454:.github/workflows/infra-contract.yml:7
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-contract-validator.yml:9
     event-workflow-call:
       subject: repo:.github
       target: github_event:workflow_call
@@ -67,7 +67,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Allow a caller workflow to invoke release automation.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-candidate.yml:4
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-candidate.yml:4
     event-workflow-dispatch:
       subject: repo:.github
       target: github_event:workflow_dispatch
@@ -76,7 +76,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Permit an operator to invoke the retired compatibility entry point.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/infra-references-reconcile.yml:10
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/infra-references-reconcile.yml:10
     event-workflow-run:
       subject: repo:.github
       target: github_event:workflow_run
@@ -85,7 +85,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Previously routed failed runs for investigation.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/e2e-failure-handler.yml:17
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/e2e-failure-handler.yml:17
     go-jsonschema:
       subject: repo:.github
       target: library:go:github.com/santhosh-tekuri/jsonschema/v6@v6.0.3
@@ -94,7 +94,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Validate the root contract against the bundled schema.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:actions/validate-contract/go.mod:6
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:actions/validate-contract/go.mod:6
     go-text:
       subject: repo:.github
       target: library:go:golang.org/x/text@v0.14.0
@@ -103,7 +103,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Provide the indirect text dependency of the schema library.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:actions/validate-contract/go.mod:10
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:actions/validate-contract/go.mod:10
     go-yaml-v3:
       subject: repo:.github
       target: library:go:gopkg.in/yaml.v3@v3.0.1
@@ -112,7 +112,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Read the YAML document before schema checks.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:actions/validate-contract/go.mod:7
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:actions/validate-contract/go.mod:7
     hosted-runner:
       subject: repo:.github
       target: runner:ubuntu-latest
@@ -121,7 +121,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Run the checks and reusable jobs on GitHub-hosted Ubuntu runners.
-      evidence: teric-io/.github@728ff02446ef560904b5fa6475e5cd5fa54d6454:.github/workflows/infra-contract.yml:15
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/infra-contract.yml:15
     input-secrets-aws-deploy-role-arn:
       subject: repo:.github
       target: github_secrets:.github/AWS_DEPLOY_ROLE_ARN
@@ -130,7 +130,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Select the first fallback pruning role.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/lambda-version-prune.yml:64
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/lambda-version-prune.yml:64
     input-secrets-aws-deployment-role-arn:
       subject: repo:.github
       target: github_secrets:.github/AWS_DEPLOYMENT_ROLE_ARN
@@ -139,7 +139,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Select the alternate fallback pruning role.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/lambda-version-prune.yml:64
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/lambda-version-prune.yml:64
     input-secrets-aws-role-arn:
       subject: repo:.github
       target: github_secrets:.github/aws_role_arn
@@ -148,7 +148,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Read a caller-selected pruning role.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/lambda-version-prune.yml:64
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/lambda-version-prune.yml:64
     input-secrets-cross-repo-writer-private-key:
       subject: repo:.github
       target: github_secrets:.github/cross_repo_writer_private_key
@@ -157,7 +157,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Authorize the downstream notification.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/notify-downstream.yml:46
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/notify-downstream.yml:46
     input-secrets-orchestrator-dispatch-token:
       subject: repo:.github
       target: github_secrets:.github/ORCHESTRATOR_DISPATCH_TOKEN
@@ -166,7 +166,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Authorize failure dispatch.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/ci-investigation-dispatch.yml:182
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/ci-investigation-dispatch.yml:182
     input-secrets-release-app-private-key:
       subject: repo:.github
       target: github_secrets:.github/RELEASE_APP_PRIVATE_KEY
@@ -175,7 +175,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Mint a release installation token for the draft release job.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-cut.yml:94
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-cut.yml:94
     input-vars-cross-repo-writer-app-id:
       subject: repo:.github
       target: github_vars:.github/CROSS_REPO_WRITER_APP_ID
@@ -184,7 +184,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Select the app for downstream notification.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/notify-downstream.yml:45
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/notify-downstream.yml:45
     input-vars-orchestrator-api-url:
       subject: repo:.github
       target: github_vars:.github/ORCHESTRATOR_API_URL
@@ -193,7 +193,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Select the investigation endpoint.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/ci-investigation-dispatch.yml:132
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/ci-investigation-dispatch.yml:132
     input-vars-release-app-bot-id:
       subject: repo:.github
       target: github_vars:.github/RELEASE_APP_BOT_ID
@@ -202,7 +202,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Verify the bot account associated with the release before accepting the candidate.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-candidate.yml:52
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-candidate.yml:52
     input-vars-release-app-id:
       subject: repo:.github
       target: github_vars:.github/RELEASE_APP_ID
@@ -211,7 +211,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Select the GitHub App that can create the draft release.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-cut.yml:93
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-cut.yml:93
     input-vars-release-candidate-tag-enabled:
       subject: repo:.github
       target: github_vars:.github/RELEASE_CANDIDATE_TAG_ENABLED
@@ -220,7 +220,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Enable candidate tagging only for callers that opt in.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:114
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:114
     input-vars-release-check-workflow:
       subject: repo:.github
       target: github_vars:.github/RELEASE_CHECK_WORKFLOW
@@ -229,7 +229,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Identify the workflow whose checks authorize candidate publication.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:116
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:116
     input-vars-release-cut-workflow-ref:
       subject: repo:.github
       target: github_vars:.github/RELEASE_CUT_WORKFLOW_REF
@@ -238,7 +238,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Check that the caller matches the approved workflow and ref.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-cut.yml:83
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-cut.yml:83
     input-vars-release-handoff-enabled:
       subject: repo:.github
       target: github_vars:.github/RELEASE_HANDOFF_ENABLED
@@ -247,7 +247,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Enable the delegated publication path for an opted-in caller.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:120
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:120
     input-vars-release-image-repository:
       subject: repo:.github
       target: github_vars:.github/RELEASE_IMAGE_REPOSITORY
@@ -256,7 +256,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: "Reject image references outside the caller\u2019s approved registry repository."
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-cut.yml:84
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-cut.yml:84
     input-vars-release-initial-version:
       subject: repo:.github
       target: github_vars:.github/RELEASE_INITIAL_VERSION
@@ -265,7 +265,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Seed the version calculation when the caller has no earlier release.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:115
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:115
     input-vars-release-installation-id:
       subject: repo:.github
       target: github_vars:.github/RELEASE_INSTALLATION_ID
@@ -274,7 +274,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: "Scope the publisher to the caller\u2019s GitHub App installation."
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:177
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:177
     input-vars-release-package-repository:
       subject: repo:.github
       target: github_vars:.github/RELEASE_PACKAGE_REPOSITORY
@@ -283,7 +283,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: "Reject package references outside the caller\u2019s approved registry repository."
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-cut.yml:85
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-cut.yml:85
     input-vars-release-publisher-region:
       subject: repo:.github
       target: github_vars:.github/RELEASE_PUBLISHER_REGION
@@ -292,7 +292,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Select the AWS region used by the release publisher.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:170
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:170
     input-vars-release-publisher-role-arn:
       subject: repo:.github
       target: github_vars:.github/RELEASE_PUBLISHER_ROLE_ARN
@@ -301,7 +301,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Identify the caller-selected AWS role used for release signing.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:169
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:169
     input-vars-release-publisher-secret-arn:
       subject: repo:.github
       target: github_vars:.github/RELEASE_PUBLISHER_SECRET_ARN
@@ -310,7 +310,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Select the signing credential by reference for the delegated publisher.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:179
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:179
     input-vars-release-trigger-actor-id:
       subject: repo:.github
       target: github_vars:.github/RELEASE_TRIGGER_ACTOR_ID
@@ -319,7 +319,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Verify the numeric identity of the bot that initiated the workflow.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:121
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:121
     input-vars-release-trigger-login:
       subject: repo:.github
       target: github_vars:.github/RELEASE_TRIGGER_LOGIN
@@ -328,7 +328,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Cross-check the login of the workflow trigger bot.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:122
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:122
     input-vars-service-release-outcome-caller-blob:
       subject: repo:.github
       target: github_vars:.github/SERVICE_RELEASE_OUTCOME_CALLER_BLOB
@@ -337,7 +337,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Check the pinned caller contents before recording a release outcome.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:204
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:204
     input-vars-service-release-outcome-policy-sha256:
       subject: repo:.github
       target: github_vars:.github/SERVICE_RELEASE_OUTCOME_POLICY_SHA256
@@ -346,7 +346,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Verify the digest of the outcome policy before accepting a result.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:201
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:201
     input-vars-service-release-outcome-record-enabled:
       subject: repo:.github
       target: github_vars:.github/SERVICE_RELEASE_OUTCOME_RECORD_ENABLED
@@ -355,7 +355,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Allow the caller to opt in to recording authenticated release outcomes.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:192
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:192
     input-vars-service-release-outcome-sole-editor:
       subject: repo:.github
       target: github_vars:.github/SERVICE_RELEASE_OUTCOME_SOLE_EDITOR
@@ -364,7 +364,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Check the sole-editor restriction before accepting outcome changes.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:233
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:233
     input-vars-service-release-outcome-verifier-blob:
       subject: repo:.github
       target: github_vars:.github/SERVICE_RELEASE_OUTCOME_VERIFIER_BLOB
@@ -373,7 +373,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Verify the pinned outcome checker used by the caller.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:203
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:203
     input-vars-service-release-signer-probe-denied-actor-id:
       subject: repo:.github
       target: github_vars:.github/SERVICE_RELEASE_SIGNER_PROBE_DENIED_ACTOR_ID
@@ -382,7 +382,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Identify the actor expected to be denied by the signer test.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:313
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:313
     input-vars-service-release-signer-probe-enabled:
       subject: repo:.github
       target: github_vars:.github/SERVICE_RELEASE_SIGNER_PROBE_ENABLED
@@ -391,7 +391,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Run the signer access test only for opted-in callers.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:291
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:291
     locked-jest:
       subject: repo:.github
       target: library:npm:jest@29.7.0
@@ -400,7 +400,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Resolve the declared jest range during a lockfile-based installation.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/scripts/package-lock.json:2096
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/scripts/package-lock.json:2096
     locked-js-yaml:
       subject: repo:.github
       target: library:npm:js-yaml@4.1.1
@@ -409,7 +409,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Resolve the declared js-yaml range during a lockfile-based installation.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/scripts/package-lock.json:2699
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/scripts/package-lock.json:2699
     npm-jest:
       subject: repo:.github
       target: library:npm:jest@^29.7.0
@@ -418,7 +418,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Run the JavaScript tests.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/scripts/package.json:17
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/scripts/package.json:17
     npm-js-yaml:
       subject: repo:.github
       target: library:npm:js-yaml@^4.1.0
@@ -427,7 +427,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Read YAML files in the repository scripts.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/scripts/package.json:14
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/scripts/package.json:14
     old-js-yaml:
       subject: repo:.github
       target: library:npm:js-yaml@unresolved
@@ -436,7 +436,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: The disabled extractor installed this module with no version constraint.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/architecture-extractor.yml:110
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/architecture-extractor.yml:110
     old-sdk:
       subject: repo:.github
       target: library:npm:@anthropic-ai/sdk@unresolved
@@ -445,7 +445,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: The disabled extractor installed this module with no version constraint.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/architecture-extractor.yml:110
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/architecture-extractor.yml:110
     release-environment:
       subject: repo:.github
       target: github_environment:.github/service-release-cut
@@ -454,7 +454,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Apply the named release environment when the calling repository enables a release.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-cut.yml:42
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-cut.yml:42
     sample-consumer:
       subject: repo:.github
       target: workflow:test-e2e-sample/.github/workflows/infra-contract.yml
@@ -472,7 +472,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Fetch the source revision selected by the job.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/test-contract-validator.yml:21
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-contract-validator.yml:25
     use-checkout-v4:
       subject: repo:.github
       target: github_action:actions/checkout@v4
@@ -481,7 +481,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Fetch the source revision selected by the job.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/architecture-extractor.yml:49
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/architecture-extractor.yml:49
     use-configure-aws-credentials-e1253824:
       subject: repo:.github
       target: github_action:aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd
@@ -490,7 +490,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Obtain short-lived credentials with a role from the caller configuration.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:167
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:167
     use-configure-aws-credentials-v4:
       subject: repo:.github
       target: github_action:aws-actions/configure-aws-credentials@v4
@@ -499,7 +499,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Obtain short-lived credentials with a role from the caller configuration.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/architecture-extractor.yml:52
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/architecture-extractor.yml:52
     use-create-github-app-token-29824e69:
       subject: repo:.github
       target: github_action:actions/create-github-app-token@29824e69f54612133e76f7eaac726eef6c875baf
@@ -508,7 +508,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Mint a scoped installation token for repository automation.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-cut.yml:91
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-cut.yml:91
     use-create-pull-request-v6:
       subject: repo:.github
       target: github_action:peter-evans/create-pull-request@v6
@@ -517,7 +517,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Propose generated component metadata for review.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/architecture-extractor.yml:150
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/architecture-extractor.yml:150
     use-download-artifact-d3f86a10:
       subject: repo:.github
       target: github_action:actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
@@ -526,7 +526,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Read artifacts produced by an earlier job.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/test-service-release.yml:73
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-service-release.yml:73
     use-download-artifact-v4:
       subject: repo:.github
       target: github_action:actions/download-artifact@v4
@@ -535,7 +535,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Read artifacts produced by an earlier job.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/e2e-failure-handler.yml:46
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/e2e-failure-handler.yml:46
     use-github-script-v7:
       subject: repo:.github
       target: github_action:actions/github-script@v7
@@ -544,7 +544,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Evaluate the failure context for dispatch.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/ci-investigation-dispatch.yml:212
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/ci-investigation-dispatch.yml:212
     use-repository-dispatch-28959ce8:
       subject: repo:.github
       target: github_action:peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697
@@ -553,7 +553,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Notify the configured repository of a package change.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/notify-downstream.yml:64
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/notify-downstream.yml:64
     use-setup-node-v4:
       subject: repo:.github
       target: github_action:actions/setup-node@v4
@@ -562,7 +562,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Install Node for the metadata extractor.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/architecture-extractor.yml:105
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/architecture-extractor.yml:105
     use-setup-oras-ac735097:
       subject: repo:.github
       target: github_action:oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128
@@ -571,7 +571,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Install the OCI client used in release tests.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/test-service-release.yml:77
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-service-release.yml:77
     use-upload-artifact-ea165f8d:
       subject: repo:.github
       target: github_action:actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -580,16 +580,16 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Pass release artifacts to later jobs.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-package.yml:57
-    use-validate-contract-a27828aa:
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-package.yml:57
+    use-validate-contract-ca01c862:
       subject: repo:.github
-      target: github_action:teric-io/.github/actions/validate-contract@a27828aa42de9ba594aeb3ca8a00318979f956e0
+      target: github_action:teric-io/.github/actions/validate-contract@ca01c862e1619d550d13044dcaa418df4c7c9e66
       category: delivery
       expect: required
       protected: false
       target_repo: teric-io/.github
       purpose: Run the immutable contract validator without checking out caller code.
-      evidence: teric-io/.github@728ff02446ef560904b5fa6475e5cd5fa54d6454:.github/workflows/infra-contract.yml:19
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/infra-contract.yml:19
     workflow-architecture-extractor:
       subject: repo:.github
       target: workflow:.github/.github/workflows/architecture-extractor.yml
@@ -597,8 +597,8 @@ dependency_spec:
       expect: historical
       protected: false
       target_repo: teric-io/.github
-      purpose: Formerly generated component metadata from repository sources.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/architecture-extractor.yml:17
+      purpose: The former extractor checked out teric-meta to update component metadata.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/architecture-extractor.yml:17
     workflow-ci-investigation-dispatch:
       subject: repo:.github
       target: workflow:.github/.github/workflows/ci-investigation-dispatch.yml
@@ -607,7 +607,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Formerly routed workflow failures for investigation.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/ci-investigation-dispatch.yml:25
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/ci-investigation-dispatch.yml:25
     workflow-e2e-failure-handler:
       subject: repo:.github
       target: workflow:.github/.github/workflows/e2e-failure-handler.yml
@@ -616,7 +616,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Formerly processed failed end-to-end tests and their artifacts.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/e2e-failure-handler.yml:14
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/e2e-failure-handler.yml:14
     workflow-infra-contract:
       subject: repo:.github
       target: workflow:.github/.github/workflows/infra-contract.yml
@@ -625,7 +625,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Validate the root contract on trusted PR events and pushes to main.
-      evidence: teric-io/.github@728ff02446ef560904b5fa6475e5cd5fa54d6454:.github/workflows/infra-contract.yml:1
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/infra-contract.yml:1
     workflow-infra-references-reconcile:
       subject: repo:.github
       target: workflow:.github/.github/workflows/infra-references-reconcile.yml
@@ -634,7 +634,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Retain a manual compatibility entry point that performs no synchronization.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/infra-references-reconcile.yml:7
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/infra-references-reconcile.yml:7
     workflow-infra-references-sync:
       subject: repo:.github
       target: workflow:.github/.github/workflows/infra-references-sync.yml
@@ -643,7 +643,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Retired compatibility workflow for infrastructure reference updates.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/infra-references-sync.yml:9
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/infra-references-sync.yml:9
     workflow-lambda-version-prune:
       subject: repo:.github
       target: workflow:.github/.github/workflows/lambda-version-prune.yml
@@ -652,7 +652,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Formerly pruned unused Lambda versions for a supplied role.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/lambda-version-prune.yml:20
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/lambda-version-prune.yml:20
     workflow-notify-downstream:
       subject: repo:.github
       target: workflow:.github/.github/workflows/notify-downstream.yml
@@ -661,7 +661,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Formerly notified downstream repositories of package changes.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/notify-downstream.yml:17
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/notify-downstream.yml:17
     workflow-pr-ci-failure-handler:
       subject: repo:.github
       target: workflow:.github/.github/workflows/pr-ci-failure-handler.yml
@@ -670,7 +670,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Formerly processed pull request CI failures.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/pr-ci-failure-handler.yml:14
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/pr-ci-failure-handler.yml:14
     workflow-service-release-candidate:
       subject: repo:.github
       target: workflow:.github/.github/workflows/service-release-candidate.yml
@@ -679,7 +679,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Verify a published release and its candidate identity for a caller.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-candidate.yml:1
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-candidate.yml:1
     workflow-service-release-cut:
       subject: repo:.github
       target: workflow:.github/.github/workflows/service-release-cut.yml
@@ -688,7 +688,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Create a draft release with an installation token for a verified candidate.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-cut.yml:1
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-cut.yml:1
     workflow-service-release-package:
       subject: repo:.github
       target: workflow:.github/.github/workflows/service-release-package.yml
@@ -697,7 +697,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Create a manifest package and hand it to the calling release workflow.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-package.yml:1
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-package.yml:1
     workflow-service-release-publish:
       subject: repo:.github
       target: workflow:.github/.github/workflows/service-release-publish.yml
@@ -706,7 +706,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Verify caller evidence and publish release artifacts subject to caller policy.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-publish.yml:1
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:1
     workflow-service-release-tag:
       subject: repo:.github
       target: workflow:.github/.github/workflows/service-release-tag.yml
@@ -715,7 +715,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Delegate verified release tagging to the publish workflow.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/service-release-tag.yml:1
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-tag.yml:1
     workflow-test-contract-validator:
       subject: repo:.github
       target: workflow:.github/.github/workflows/test-contract-validator.yml
@@ -724,7 +724,7 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Verify published checksums and exercise the validator on synthetic Git objects.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/test-contract-validator.yml:1
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-contract-validator.yml:1
     workflow-test-service-release:
       subject: repo:.github
       target: workflow:.github/.github/workflows/test-service-release.yml
@@ -733,4 +733,499 @@ dependency_spec:
       protected: false
       target_repo: teric-io/.github
       purpose: Exercise release workflows against controlled test artifacts.
-      evidence: teric-io/.github@a27828aa42de9ba594aeb3ca8a00318979f956e0:.github/workflows/test-service-release.yml:1
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-service-release.yml:1
+    token-architecture-extractor-extract-id-token-write:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/architecture-extractor.yml:extract:id-token:write
+      category: permission
+      expect: historical
+      protected: false
+      target_repo: teric-io/.github
+      purpose: The former architecture-extractor workflow requested id-token write for extract. Keep the workflow inactive.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/architecture-extractor.yml:34
+    token-architecture-extractor-extract-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/architecture-extractor.yml:extract:contents:read
+      category: permission
+      expect: historical
+      protected: false
+      target_repo: teric-io/.github
+      purpose: The former architecture-extractor workflow requested contents read for extract. Keep the workflow inactive.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/architecture-extractor.yml:35
+    token-e2e-failure-handler-check-failure-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/e2e-failure-handler.yml:check-failure:contents:read
+      category: permission
+      expect: historical
+      protected: false
+      target_repo: teric-io/.github
+      purpose: The former e2e-failure-handler workflow requested contents read for check-failure. Keep the workflow inactive.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/e2e-failure-handler.yml:23
+    token-e2e-failure-handler-check-failure-actions-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/e2e-failure-handler.yml:check-failure:actions:read
+      category: permission
+      expect: historical
+      protected: false
+      target_repo: teric-io/.github
+      purpose: The former e2e-failure-handler workflow requested actions read for check-failure. Keep the workflow inactive.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/e2e-failure-handler.yml:24
+    token-e2e-failure-handler-dispatch-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/e2e-failure-handler.yml:dispatch:contents:read
+      category: permission
+      expect: historical
+      protected: false
+      target_repo: teric-io/.github
+      purpose: The former e2e-failure-handler workflow requested contents read for dispatch. Keep the workflow inactive.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/e2e-failure-handler.yml:23
+    token-e2e-failure-handler-dispatch-actions-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/e2e-failure-handler.yml:dispatch:actions:read
+      category: permission
+      expect: historical
+      protected: false
+      target_repo: teric-io/.github
+      purpose: The former e2e-failure-handler workflow requested actions read for dispatch. Keep the workflow inactive.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/e2e-failure-handler.yml:24
+    token-infra-contract-validate-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/infra-contract.yml:validate:contents:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read repository contents for validate in infra-contract.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/infra-contract.yml:11
+    token-infra-references-reconcile-retired-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/infra-references-reconcile.yml:retired:contents:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read repository contents for retired in infra-references-reconcile.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/infra-references-reconcile.yml:24
+    token-infra-references-sync-retired-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/infra-references-sync.yml:retired:contents:read
+      category: permission
+      expect: historical
+      protected: false
+      target_repo: teric-io/.github
+      purpose: The former infra-references-sync workflow requested contents read for retired. Keep the workflow inactive.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/infra-references-sync.yml:43
+    token-lambda-version-prune-prune-id-token-write:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/lambda-version-prune.yml:prune:id-token:write
+      category: permission
+      expect: historical
+      protected: false
+      target_repo: teric-io/.github
+      purpose: The former lambda-version-prune workflow requested id-token write for prune. Keep the workflow inactive.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/lambda-version-prune.yml:50
+    token-lambda-version-prune-prune-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/lambda-version-prune.yml:prune:contents:read
+      category: permission
+      expect: historical
+      protected: false
+      target_repo: teric-io/.github
+      purpose: The former lambda-version-prune workflow requested contents read for prune. Keep the workflow inactive.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/lambda-version-prune.yml:51
+    token-pr-ci-failure-handler-check-failure-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/pr-ci-failure-handler.yml:check-failure:contents:read
+      category: permission
+      expect: historical
+      protected: false
+      target_repo: teric-io/.github
+      purpose: The former pr-ci-failure-handler workflow requested contents read for check-failure. Keep the workflow inactive.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/pr-ci-failure-handler.yml:22
+    token-pr-ci-failure-handler-check-failure-actions-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/pr-ci-failure-handler.yml:check-failure:actions:read
+      category: permission
+      expect: historical
+      protected: false
+      target_repo: teric-io/.github
+      purpose: The former pr-ci-failure-handler workflow requested actions read for check-failure. Keep the workflow inactive.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/pr-ci-failure-handler.yml:23
+    token-pr-ci-failure-handler-check-failure-pull-requests-write:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/pr-ci-failure-handler.yml:check-failure:pull-requests:write
+      category: permission
+      expect: historical
+      protected: false
+      target_repo: teric-io/.github
+      purpose: The former pr-ci-failure-handler workflow requested pull-requests write for check-failure. Keep the workflow inactive.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/pr-ci-failure-handler.yml:24
+    token-pr-ci-failure-handler-dispatch-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/pr-ci-failure-handler.yml:dispatch:contents:read
+      category: permission
+      expect: historical
+      protected: false
+      target_repo: teric-io/.github
+      purpose: The former pr-ci-failure-handler workflow requested contents read for dispatch. Keep the workflow inactive.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/pr-ci-failure-handler.yml:22
+    token-pr-ci-failure-handler-dispatch-actions-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/pr-ci-failure-handler.yml:dispatch:actions:read
+      category: permission
+      expect: historical
+      protected: false
+      target_repo: teric-io/.github
+      purpose: The former pr-ci-failure-handler workflow requested actions read for dispatch. Keep the workflow inactive.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/pr-ci-failure-handler.yml:23
+    token-pr-ci-failure-handler-dispatch-pull-requests-write:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/pr-ci-failure-handler.yml:dispatch:pull-requests:write
+      category: permission
+      expect: historical
+      protected: false
+      target_repo: teric-io/.github
+      purpose: The former pr-ci-failure-handler workflow requested pull-requests write for dispatch. Keep the workflow inactive.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/pr-ci-failure-handler.yml:24
+    token-service-release-candidate-verify-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/service-release-candidate.yml:verify:contents:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read repository contents for verify in service-release-candidate.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-candidate.yml:23
+    token-service-release-cut-cut-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/service-release-cut.yml:cut:contents:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read repository contents for cut in service-release-cut.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-cut.yml:36
+    token-service-release-cut-cut-actions-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/service-release-cut.yml:cut:actions:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read workflow runs and artifacts for cut in service-release-cut.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-cut.yml:37
+    token-service-release-package-package-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/service-release-package.yml:package:contents:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read repository contents for package in service-release-package.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-package.yml:22
+    token-service-release-publish-interface-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/service-release-publish.yml:interface:contents:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read repository contents for interface in service-release-publish.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:59
+    token-service-release-publish-cut-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/service-release-publish.yml:cut:contents:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read repository contents for cut in service-release-publish.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:43
+    token-service-release-publish-cut-actions-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/service-release-publish.yml:cut:actions:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read workflow runs and artifacts for cut in service-release-publish.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:44
+    token-service-release-publish-cut-pull-requests-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/service-release-publish.yml:cut:pull-requests:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read pull request metadata for cut in service-release-publish.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:45
+    token-service-release-publish-cut-id-token-write:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/service-release-publish.yml:cut:id-token:write
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Request a short-lived OIDC identity token for cut in service-release-publish. A request does not establish that a cloud session was issued.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:46
+    token-service-release-publish-outcome-intake-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/service-release-publish.yml:outcome-intake:contents:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read repository contents for outcome-intake in service-release-publish.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:196
+    token-service-release-publish-outcome-intake-actions-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/service-release-publish.yml:outcome-intake:actions:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read workflow runs and artifacts for outcome-intake in service-release-publish.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:197
+    token-service-release-publish-record-outcome-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/service-release-publish.yml:record-outcome:contents:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read repository contents for record-outcome in service-release-publish.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:241
+    token-service-release-publish-record-outcome-actions-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/service-release-publish.yml:record-outcome:actions:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read workflow runs and artifacts for record-outcome in service-release-publish.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:242
+    token-service-release-publish-record-outcome-id-token-write:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/service-release-publish.yml:record-outcome:id-token:write
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Request a short-lived OIDC identity token for record-outcome in service-release-publish. A request does not establish that a cloud session was issued.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:243
+    token-service-release-publish-identity-only-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/service-release-publish.yml:identity-only:contents:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read repository contents for identity-only in service-release-publish.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:296
+    token-service-release-publish-identity-only-id-token-write:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/service-release-publish.yml:identity-only:id-token:write
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Request a short-lived OIDC identity token for identity-only in service-release-publish. A request does not establish that a cloud session was issued.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-publish.yml:297
+    token-service-release-tag-request-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/service-release-tag.yml:request:contents:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read repository contents for request in service-release-tag. The caller sets an upper bound for the reusable workflow.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-tag.yml:50
+    token-service-release-tag-request-actions-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/service-release-tag.yml:request:actions:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read workflow runs and artifacts for request in service-release-tag. The caller sets an upper bound for the reusable workflow.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-tag.yml:51
+    token-service-release-tag-request-pull-requests-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/service-release-tag.yml:request:pull-requests:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read pull request metadata for request in service-release-tag. The caller sets an upper bound for the reusable workflow.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-tag.yml:52
+    token-service-release-tag-request-id-token-write:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/service-release-tag.yml:request:id-token:write
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Request a short-lived OIDC identity token for request in service-release-tag. The caller sets an upper bound for the reusable workflow.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/service-release-tag.yml:53
+    token-test-contract-validator-test-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/test-contract-validator.yml:test:contents:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read repository contents for test in test-contract-validator.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-contract-validator.yml:18
+    token-test-service-release-cut-interface-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/test-service-release.yml:cut-interface:contents:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read repository contents for cut-interface in test-service-release. The caller sets an upper bound for the reusable workflow.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-service-release.yml:27
+    token-test-service-release-cut-interface-actions-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/test-service-release.yml:cut-interface:actions:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read workflow runs and artifacts for cut-interface in test-service-release. The caller sets an upper bound for the reusable workflow.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-service-release.yml:28
+    token-test-service-release-package-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/test-service-release.yml:package:contents:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read repository contents for package in test-service-release. The caller sets an upper bound for the reusable workflow.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-service-release.yml:18
+    token-test-service-release-package-actions-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/test-service-release.yml:package:actions:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read workflow runs and artifacts for package in test-service-release. The caller sets an upper bound for the reusable workflow.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-service-release.yml:19
+    token-test-service-release-tag-interface-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/test-service-release.yml:tag-interface:contents:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read repository contents for tag-interface in test-service-release. The caller sets an upper bound for the reusable workflow.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-service-release.yml:44
+    token-test-service-release-tag-interface-actions-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/test-service-release.yml:tag-interface:actions:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read workflow runs and artifacts for tag-interface in test-service-release. The caller sets an upper bound for the reusable workflow.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-service-release.yml:45
+    token-test-service-release-tag-interface-pull-requests-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/test-service-release.yml:tag-interface:pull-requests:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read pull request metadata for tag-interface in test-service-release. The caller sets an upper bound for the reusable workflow.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-service-release.yml:46
+    token-test-service-release-tag-interface-id-token-write:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/test-service-release.yml:tag-interface:id-token:write
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Request a short-lived OIDC identity token for tag-interface in test-service-release. The caller sets an upper bound for the reusable workflow.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-service-release.yml:47
+    token-test-service-release-publish-interface-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/test-service-release.yml:publish-interface:contents:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read repository contents for publish-interface in test-service-release. The caller sets an upper bound for the reusable workflow.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-service-release.yml:59
+    token-test-service-release-publish-interface-actions-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/test-service-release.yml:publish-interface:actions:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read workflow runs and artifacts for publish-interface in test-service-release. The caller sets an upper bound for the reusable workflow.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-service-release.yml:60
+    token-test-service-release-publish-interface-pull-requests-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/test-service-release.yml:publish-interface:pull-requests:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read pull request metadata for publish-interface in test-service-release. The caller sets an upper bound for the reusable workflow.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-service-release.yml:61
+    token-test-service-release-publish-interface-id-token-write:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/test-service-release.yml:publish-interface:id-token:write
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Request a short-lived OIDC identity token for publish-interface in test-service-release. The caller sets an upper bound for the reusable workflow.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-service-release.yml:62
+    token-test-service-release-round-trip-contents-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/test-service-release.yml:round-trip:contents:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read repository contents for round-trip in test-service-release.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-service-release.yml:18
+    token-test-service-release-round-trip-actions-read:
+      subject: repo:.github
+      target: external:github-token:.github/.github/workflows/test-service-release.yml:round-trip:actions:read
+      category: permission
+      expect: required
+      protected: false
+      target_repo: teric-io/.github
+      purpose: Read workflow runs and artifacts for round-trip in test-service-release.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-service-release.yml:19
+    validator-schema:
+      subject: repo:.github
+      target: repo:teric-meta
+      category: delivery
+      expect: required
+      protected: false
+      target_repo: teric-io/teric-meta
+      purpose: Pin the schema source for the distributed contract validator.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:actions/validate-contract/sources.json:3
+    validator-code:
+      subject: repo:.github
+      target: repo:teric-ops
+      category: delivery
+      expect: required
+      protected: false
+      target_repo: teric-io/teric-ops
+      purpose: Pin the validation code and its tests when preparing the distributed action.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:actions/validate-contract/sources.json:7
+    notification-target:
+      subject: repo:.github
+      target: repo:teric-agent-container
+      category: delivery
+      expect: historical
+      protected: false
+      target_repo: teric-io/teric-agent-container
+      purpose: The former notification workflow selected this repository to receive package update events.
+      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/notify-downstream.yml:67

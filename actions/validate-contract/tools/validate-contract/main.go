@@ -13,8 +13,14 @@ func run(args []string) error {
 	if len(args) != 3 || filepath.Base(args[2]) != "infra.contracts.yaml" {
 		return fmt.Errorf("usage: validate-contract SCHEMA teric-io/REPO PATH/infra.contracts.yaml")
 	}
-	_, err := contractspec.ValidateFile(args[0], args[1], args[2])
-	return err
+	_, warning, err := contractspec.ValidateForCI(args[0], args[1], args[2])
+	if err != nil {
+		return err
+	}
+	if warning != "" {
+		fmt.Fprintln(os.Stderr, warning)
+	}
+	return nil
 }
 
 func main() {
@@ -22,5 +28,5 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	fmt.Println("Complete infrastructure contract validated")
+	fmt.Println("Infrastructure contract validated")
 }

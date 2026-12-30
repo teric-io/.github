@@ -2,7 +2,7 @@
 
 Use this composite action in a dedicated job on a fresh GitHub-hosted Ubuntu runner. Give the job only `contents: read`. Use the reviewed full 40-character commit of this repository. Do not check out the caller, use a mutable ref, pass inputs or inherit credentials. Keep existing project checks.
 
-Use a trusted default-branch workflow with `pull_request_target` to check the pull request head commit. Never check out, build or execute pull request code in this job. For pushes to the default branch the action reads the event SHA. Other event types fail. It uses the automatic repository token for the GitHub Git API. It checks the root tree and reads only the regular `infra.contracts.yaml` blob. It rejects incomplete responses, links, missing files, other repository identities, legacy contracts and partial coverage. It prints no contract content. The caller workflow and its pin still need review.
+Use a trusted default-branch workflow with `pull_request_target` to check the pull request head commit. Never check out, build or execute pull request code in this job. For pushes to the default branch the action reads the event SHA. Other event types fail. It uses the automatic repository token for the GitHub Git API. It checks the root tree and reads only the regular `infra.contracts.yaml` blob. It rejects incomplete responses, links, missing files, other repository identities, legacy contracts and invalid declarations. During the INFRA-040 migration a valid partial version 1.1 contract passes with a fixed warning. A recorded exception needs a rule, reason and approver. It may name a workload. Plan and expiry are optional. An explicitly set expiry that has passed, malformed entries, invalid contracts and secret values still fail. Complete contracts pass silently in the validator. The inventory still requires complete coverage and independent evidence. It prints no contract content. The caller workflow and its pin still need review.
 
 ## Test locally
 
@@ -10,6 +10,7 @@ Use Go 1.22 or later and Python 3.10 or later. From this directory, run the foll
 
 ```sh
 sha256sum --check --strict SHA256SUMS
+export INVENTORY_CONTRACT_SCHEMA="$PWD/infra.contracts.schema.json"
 GOWORK=off CGO_ENABLED=0 go test -mod=readonly ./...
 export CONTRACT_VALIDATOR="$(mktemp -d)/validate"
 GOWORK=off CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -o "$CONTRACT_VALIDATOR" ./tools/validate-contract

@@ -7,10 +7,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"regexp"
 	"sort"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
@@ -94,6 +96,10 @@ type Spec struct {
 var errStructure = fmt.Errorf("contract YAML exceeds structural limits")
 var errMapping = fmt.Errorf("expected one unambiguous YAML mapping (max 4 MiB)")
 
+func asciiAlnum(b byte) bool {
+	return 'a' <= b && b <= 'z' || 'A' <= b && b <= 'Z' || '0' <= b && b <= '9'
+}
+
 // yaml.v3 builds a tree before it returns the first Node. Bound its input
 // without parsing or trusting quotes, comments or balanced delimiters.
 // Count all flow openings (never refund a closing delimiter), block indentation,
@@ -105,7 +111,7 @@ func preflight(b []byte) error {
 	}
 	leading := true
 	indent, compact, opens, marks := 0, 0, 0, 0
-	for _, r := range string(b) {
+	for i, r := range string(b) {
 		switch r {
 		case '\n', '\r', '\u0085', '\u2028', '\u2029':
 			leading, indent, compact = true, 0, 0
@@ -129,7 +135,12 @@ func preflight(b []byte) error {
 			default:
 				continue
 			}
-			marks++
+			// A hyphen between ASCII letters or digits cannot introduce
+			// a sequence or separate documents. The line limit above
+			// still charges every hyphen, including those in identifiers.
+			if r != '-' || i == 0 || i+1 == len(b) || !asciiAlnum(b[i-1]) || !asciiAlnum(b[i+1]) {
+				marks++
+			}
 		}
 		if indent > 64 || compact > 64 || opens > 256 || marks > 65536 {
 			return errStructure
@@ -233,13 +244,18 @@ func schemaProblem(err error) error {
 }
 
 // Parse allows legacy and partial results for migration reporting. Use
-// ValidateFile for a CI pass/fail decision.
+// ValidateForCI for a CI pass/fail decision and ValidateFile when completeness
+// is required.
 func Parse(schema *jsonschema.Schema, repo string, b []byte) (Spec, error) {
-	var spec Spec
 	doc, err := Decode(b)
 	if err != nil {
-		return spec, err
+		return Spec{}, err
 	}
+	return parseDocument(schema, repo, doc)
+}
+
+func parseDocument(schema *jsonschema.Schema, repo string, doc map[string]any) (Spec, error) {
+	var spec Spec
 	if doc["repository"] != repo || !contractRepo.MatchString(repo) {
 		return spec, fmt.Errorf("repository mismatch")
 	}
@@ -287,15 +303,7 @@ func Parse(schema *jsonschema.Schema, repo string, b []byte) (Spec, error) {
 // ValidateFile rejects legacy and incomplete contracts. Only migration
 // failures return a nonempty Spec so the inventory can report coverage.
 func ValidateFile(schemaPath, repo, path string) (Spec, error) {
-	schema, err := LoadSchema(schemaPath)
-	if err != nil {
-		return Spec{}, err
-	}
-	b, err := ReadFile(path)
-	if err != nil {
-		return Spec{}, err
-	}
-	spec, err := Parse(schema, repo, b)
+	spec, _, err := parseFile(schemaPath, repo, path)
 	if err != nil {
 		return Spec{}, err
 	}
@@ -303,4 +311,92 @@ func ValidateFile(schemaPath, repo, path string) (Spec, error) {
 		return spec, fmt.Errorf("migration incomplete")
 	}
 	return spec, nil
+}
+
+// ValidateForCI accepts a valid version 1.1 contract. Partial coverage is
+// allowed during the INFRA-040 migration with a fixed warning and a count
+// of planned checks. Legacy contracts and other
+// validation errors still fail. Completeness remains available through
+// ValidateFile and Parse.
+func ValidateForCI(schemaPath, repo, path string) (Spec, string, error) {
+	spec, doc, err := parseFile(schemaPath, repo, path)
+	if err != nil {
+		return Spec{}, "", err
+	}
+	if rows, present := doc["ccr_exceptions"]; present {
+		if err := validateExceptions(rows, time.Now()); err != nil {
+			return Spec{}, "", err
+		}
+	}
+	switch spec.Coverage {
+	case "complete":
+		return spec, "", nil
+	case "partial":
+		return spec, partialCoverageWarning(spec), nil
+	default:
+		return spec, "", fmt.Errorf("migration incomplete")
+	}
+}
+
+func parseFile(schemaPath, repo, path string) (Spec, map[string]any, error) {
+	schema, err := LoadSchema(schemaPath)
+	if err != nil {
+		return Spec{}, nil, err
+	}
+	b, err := ReadFile(path)
+	if err != nil {
+		return Spec{}, nil, err
+	}
+	doc, err := Decode(b)
+	if err != nil {
+		return Spec{}, nil, err
+	}
+	spec, err := parseDocument(schema, repo, doc)
+	return spec, doc, err
+}
+
+var ccrRule = regexp.MustCompile(`^M([1-9]|1[0-2])$`)
+
+// Check active declarations only. Home verifies the actual owner approval,
+// its original date and its scope. History cannot authorize a rollout.
+func validateExceptions(value any, now time.Time) error {
+	rows, ok := value.([]any)
+	if !ok {
+		return fmt.Errorf("invalid ccr_exceptions")
+	}
+	today := now.UTC().Truncate(24 * time.Hour)
+	for i, row := range rows {
+		entry, _ := row.(map[string]any)
+		text := func(key string) string { v, _ := entry[key].(string); return v }
+		if !ccrRule.MatchString(text("rule")) || strings.TrimSpace(text("approver")) == "" ||
+			strings.TrimSpace(text("reason")) == "" {
+			return fmt.Errorf("invalid ccr_exceptions entry %d", i)
+		}
+		if raw, present := entry["plan"]; present {
+			planText, ok := raw.(string)
+			plan, err := url.Parse(planText)
+			if !ok || err != nil || plan.Scheme != "https" || plan.Hostname() == "" || plan.User != nil || plan.Path == "" {
+				return fmt.Errorf("invalid ccr_exceptions entry %d", i)
+			}
+		}
+		if raw, present := entry["expires"]; present {
+			expiresText, ok := raw.(string)
+			expires, err := time.Parse(time.DateOnly, expiresText)
+			if !ok || err != nil || expires.Before(today) {
+				return fmt.Errorf("ccr_exceptions entry %d has an expired or invalid expiry", i)
+			}
+		}
+	}
+	return nil
+}
+
+// Do not print identifiers or other caller-supplied text in a workflow.
+func partialCoverageWarning(spec Spec) string {
+	planned := 0
+	for _, check := range spec.Checks {
+		if check.Expect == "planned" {
+			planned++
+		}
+	}
+	return fmt.Sprintf("warning: version 1.1 contract has dependency_spec.coverage partial during INFRA-040 migration; open coverage gaps remain; planned checks: %d", planned)
 }

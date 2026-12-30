@@ -31,10 +31,11 @@ jobs:
           CGO_ENABLED: '0'
           GOWORK: 'off'
           GOTOOLCHAIN: local
+          INVENTORY_CONTRACT_SCHEMA: ${{ github.workspace }}/actions/validate-contract/infra.contracts.schema.json
         run: |
           set -euo pipefail
           sha256sum --check --strict SHA256SUMS
-          go test -mod=readonly ./...
+          go test -v -mod=readonly ./...
           go vet -mod=readonly ./...
           export CONTRACT_VALIDATOR="$RUNNER_TEMP/validate"
           go build -mod=readonly -trimpath -buildvcs=false -o "$CONTRACT_VALIDATOR" ./tools/validate-contract
