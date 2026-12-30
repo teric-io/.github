@@ -4,8 +4,8 @@ on:
   pull_request_target:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review, edited]
-    # Limit the initial installation to proposed contract changes.
-    paths: [infra.contracts.yaml]
+  push:
+    branches: [main]
 
 permissions:
   contents: read
