@@ -597,7 +597,7 @@ dependency_spec:
       expect: historical
       protected: false
       target_repo: teric-io/.github
-      purpose: The former extractor checked out teric-meta to update component metadata.
+      purpose: The former extractor updated component metadata.
       evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/architecture-extractor.yml:17
     workflow-ci-investigation-dispatch:
       subject: repo:.github
@@ -1202,30 +1202,3 @@ dependency_spec:
       target_repo: teric-io/.github
       purpose: Read workflow runs and artifacts for round-trip in test-service-release.
       evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/test-service-release.yml:19
-    validator-schema:
-      subject: repo:.github
-      target: repo:teric-meta
-      category: delivery
-      expect: required
-      protected: false
-      target_repo: teric-io/teric-meta
-      purpose: Pin the schema source for the distributed contract validator.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:actions/validate-contract/sources.json:3
-    validator-code:
-      subject: repo:.github
-      target: repo:teric-ops
-      category: delivery
-      expect: required
-      protected: false
-      target_repo: teric-io/teric-ops
-      purpose: Pin the validation code and its tests when preparing the distributed action.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:actions/validate-contract/sources.json:7
-    notification-target:
-      subject: repo:.github
-      target: repo:teric-agent-container
-      category: delivery
-      expect: historical
-      protected: false
-      target_repo: teric-io/teric-agent-container
-      purpose: The former notification workflow selected this repository to receive package update events.
-      evidence: teric-io/.github@67b79a599f915b23599792e4b3b67b73eaf73f23:.github/workflows/notify-downstream.yml:67
