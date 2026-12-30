@@ -2,7 +2,7 @@
 
 Use this composite action in a dedicated job on a fresh GitHub-hosted Ubuntu runner. Give the job only `contents: read`. Use the reviewed full 40-character commit of this repository. Do not check out the caller, use a mutable ref, pass inputs or inherit credentials. Keep existing project checks.
 
-Use a trusted default-branch workflow with `pull_request_target` to check the pull request head commit. Never check out, build or execute pull request code in this job. For pushes to the default branch the action reads the event SHA. Other event types fail. It uses the automatic repository token for the GitHub Git API. It checks the root tree and reads only the regular `infra.contracts.yaml` blob. It rejects incomplete responses, links, missing files, other repository identities, legacy contracts and partial coverage. It prints no contract content. The caller workflow and its pin still need review.
+Use a trusted default-branch workflow with `pull_request_target` to check the pull request head commit. Never check out, build or execute pull request code in this job. For pushes to the default branch the action reads the event SHA. Other event types fail. It uses the automatic repository token for the GitHub Git API. It checks the root tree and reads only the regular `infra.contracts.yaml` blob. It rejects incomplete responses, links, missing files, other repository identities, legacy contracts and invalid declarations. During the INFRA-040 migration a valid partial version 1.1 contract passes with a fixed warning. Complete contracts pass silently in the validator. The inventory still requires complete coverage and independent evidence. It prints no contract content. The caller workflow and its pin still need review.
 
 ## Test locally
 

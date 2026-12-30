@@ -13,6 +13,10 @@ NAME = "infra.contracts.yaml"
 ROOT = Path(__file__).resolve().parent
 LIMIT = 4 * 1024 * 1024
 SHA = re.compile(r"[0-9a-f]{40}")
+PARTIAL_WARNING = re.compile(
+    rb"warning: version 1\.1 contract has dependency_spec\.coverage partial "
+    rb"during INFRA-040 migration; open coverage gaps remain; planned checks: [0-9]+\n"
+)
 
 
 def get(repo, endpoint):
@@ -76,9 +80,17 @@ def validate(validator, repo, data):
         result = subprocess.run(
             [validator, ROOT / "infra.contracts.schema.json", repo, path],
             env={}, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL, timeout=30,
+            stderr=subprocess.PIPE, timeout=30,
         )
-        return result.returncode == 0
+        if result.returncode:
+            return False
+        if result.stderr:
+            # Never forward validator text or contract identifiers to the runner.
+            if not PARTIAL_WARNING.fullmatch(result.stderr):
+                return False
+            print("::warning::Valid partial infrastructure contract. "
+                  "Dependency coverage remains incomplete. Run inventory QA before retirement.")
+        return True
 
 
 if __name__ == "__main__":
@@ -87,5 +99,5 @@ if __name__ == "__main__":
     except Exception:
         sys.exit("Cannot check the exact root infra.contracts.yaml. Check the file, revision and contents permission.")
     if not valid:
-        sys.exit("Expected a complete version 1.1 contract for this repository. Run the pinned validator locally for details.")
+        sys.exit("Expected a valid version 1.1 contract for this repository. Run the pinned validator locally for details.")
     print("Infrastructure contract passed.")
